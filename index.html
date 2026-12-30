@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://api.ecowitt.net">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8fa3b3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chez Laurette">
+<title>Chez Laurette, la météo de la maison</title>
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" href="icone.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+  <h1 id="nom">Chez Laurette</h1>
+  <div><a href="#instruments" id="l-inst">Instruments</a><a href="#maison" id="l-maison">La maison</a><button type="button" id="b-reglages">Réglages</button></div>
+</nav>
+
+<main id="maison" aria-label="Le temps en ce moment">
+  <div class="ciel" aria-hidden="true"><canvas id="etoiles"></canvas><div id="soleil"></div><canvas id="lune" width="240" height="240"></canvas><canvas id="nuages"></canvas></div>
+  <div class="photo" id="photo" aria-hidden="true">
+    <img id="ph-couvert" alt=""><img id="ph-soleil" alt=""><img id="ph-nuit" alt=""><img id="ph-givre" alt="">
+    <svg id="girouette" viewBox="-110 -150 220 160"><path d="M0 8V-96" stroke="#17191d" stroke-width="5"/><path d="M-9 8h18L0-26z" fill="#17191d"/><path d="M-34-46h68M0-46" stroke="#17191d" stroke-width="3.5"/><circle cy="-46" r="6" fill="#17191d"/><text x="-44" y="-39" text-anchor="middle">O</text><text x="44" y="-39" text-anchor="middle">E</text>
+      <g id="fleche"><path d="M-70-92H62" stroke="#17191d" stroke-width="5"/><path d="M-92-92l28-14v28z" fill="#17191d"/><path d="M48-92l12-15h30l-13 15 13 15H60z" fill="#17191d"/><path d="M-20-94c-4-14 0-22 6-28-3-6 0-12 5-14l3 5 3-6 3 6c4 3 5 8 4 12 8 6 18 5 24-4 2-6 0-12 4-18 12 8 12 30-2 40-8 6-14 7-18 7z" fill="#17191d"/></g></svg>
+  </div>
+  <img id="branche" alt="" aria-hidden="true">
+  <div id="brume" aria-hidden="true"></div>
+  <canvas id="averse" aria-hidden="true"></canvas>
+  <div class="texte">
+    <p class="temp" id="t-ext">…</p>
+    <div class="mots"><p class="phrase" id="phrase">Lecture des mesures…</p><p id="conseil"></p><p class="etat" role="status"></p><label class="essai" hidden>Exemple affiché <select class="s-essai"></select></label></div>
+  </div>
+  <dl class="plaques">
+    <div><dt>Dans la maison</dt><dd id="q-int"></dd><dd class="sous" id="q-int2"></dd></div>
+    <div><dt>Pluie du jour</dt><dd id="q-pluie"></dd><dd class="sous" id="q-pluie2"></dd></div>
+    <div><dt>Vent</dt><dd id="q-vent"></dd><dd class="sous" id="q-vent2"></dd></div>
+    <div><dt>Pression</dt><dd id="q-pres"></dd><dd class="sous" id="q-pres2"></dd></div>
+  </dl>
+</main>
+
+<main id="instruments" aria-label="Les instruments de la terrasse">
+  <div class="decor" id="decor">
+    <img id="in-couvert" alt=""><img id="in-soleil" alt=""><img id="in-nuit" alt="">
+    <svg id="cadrans" role="img" aria-label="Cadrans et pluviomètres"></svg>
+    <dl id="ardoise"></dl>
+    <div id="froid" aria-hidden="true"></div>
+    <canvas id="averse2" aria-hidden="true"></canvas>
+  </div>
+  <section class="courbe"><div class="titre"><h2>La température depuis 24 heures</h2><p id="lecture"></p></div><div id="graphe"></div><p class="etat"></p><label class="essai" hidden>Exemple affiché <select class="s-essai"></select></label></section>
+</main>
+
+<dialog id="reglages" aria-labelledby="h-regl">
+  <form id="f-regl">
+    <h2 id="h-regl">Relier la station</h2>
+    <p>Les deux clés se créent sur ecowitt.net, dans votre profil. Elles restent sur cet appareil et ne sont envoyées qu’à Ecowitt.</p>
+    <label>Clé d’application <input name="app" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+    <label>Clé API <input name="api" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+    <label>Adresse MAC de la console <input name="mac" placeholder="AA:BB:CC:DD:EE:FF" autocomplete="off" spellcheck="false" required></label>
+    <p id="err" role="alert"></p>
+    <div class="actions"><button class="fort" id="b-relier">Relier la station</button><button type="button" id="b-fermer">Fermer</button><button type="button" id="b-oublier" hidden>Oublier les clés</button></div>
+  </form>
+</dialog>
+<script src="config.js"></script>
+<script src="donnees.js"></script>
+<script src="ciel.js"></script>
+<script src="instruments.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

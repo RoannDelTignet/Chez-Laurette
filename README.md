@@ -1,1 +1,36 @@
-# Chez-Laurette
+# Chez Laurette, la météo de la maison
+
+Une page web qui affiche en direct les mesures d'une station météo Ecowitt (WS2910).
+
+- **La maison** : la photo suit la météo du moment (soleil, ciel couvert, pluie, neige, gel, brume, nuit). La girouette suit le vent. On y lit la température dehors et dedans, la pluie, le vent, la pression et une phrase qui résume le temps.
+- **Les instruments** : une terrasse avec quatre cadrans, trois pluviomètres et une ardoise pour les autres mesures. La lumière du décor suit aussi l'heure et le temps.
+
+Les mesures sont relues toutes les minutes sur ecowitt.net. Il n'y a ni serveur ni ordinateur à laisser allumé.
+
+## Mettre en ligne avec GitHub Pages
+
+1. Créez un dépôt, puis déposez-y tout le contenu de ce dossier, y compris le dossier `images` (**Add file → Upload files**).
+2. Ouvrez **Settings → Pages**. Sous « Branch », choisissez `main` et `/ (root)`, puis **Save**.
+3. Après une à deux minutes, l'adresse de la page s'affiche au même endroit.
+
+## Relier la station
+
+1. Sur ecowitt.net, ouvrez votre profil et créez une **clé d'application** et une **clé API**.
+2. Sur iPad, ajoutez d'abord la page à l'écran d'accueil (**Partager → Sur l'écran d'accueil**) et ouvrez-la depuis l'icône.
+3. Touchez **Réglages** et saisissez les deux clés et l'adresse MAC de la console (bouton SET de la console).
+
+> **Ne mettez jamais vos clés dans les fichiers du dépôt.** Elles restent dans le navigateur de chaque appareil. Un visiteur sans clés ne voit que des exemples.
+
+## Les fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `config.js` | Nom, position approximative, fréquence de lecture |
+| `donnees.js` | Lecture des mesures et exemples |
+| `ciel.js` | Soleil, lune, nuages, étoiles, pluie et neige |
+| `instruments.js` | Cadrans, pluviomètres et ardoise |
+| `app.js` | Phrases, mise en scène, réglages |
+| `style.css`, `index.html` | Mise en page |
+| `images/` | Maison (été et hiver) et terrasse, chacune par soleil, temps couvert et nuit |
+
+Polices : Bricolage Grotesque et Patrick Hand (licence OFL, voir les fichiers `LICENCE-…`).
