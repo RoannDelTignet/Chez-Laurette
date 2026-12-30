@@ -80,10 +80,10 @@ function dessinerMaison(m, A) {
 // Cale la photo : la maison reste entière, le texte a son morceau de ciel.
 function cadrer() {
   const W = $("maison").clientWidth, Ht = $("maison").clientHeight; if (!W) return;
-  const tel = W < 600, debout = Ht > W, s = Math.max(W / 1373, tel ? 0.53 : debout ? (W * 1.1) / 1373 : 0), hp = document.querySelector(".plaques").offsetHeight + 26, tx = document.querySelector(".texte"), bt = tx.offsetTop + tx.offsetHeight;
+  const tel = W < 600, debout = Ht > W, s = Math.max(W / 1457, tel ? 0.53 : debout ? (W * 1.0) / 1457 : 0), hp = document.querySelector(".plaques").offsetHeight + 26, tx = document.querySelector(".texte"), bt = tx.offsetTop + tx.offsetHeight;
   // le toit commence toujours sous le texte ; s'il reste de la place, la maison se pose sur les cadres
-  const bas = Ht - 1146 * s, T = Math.max(bas, bt + 10 - 162 * s, Ht - hp - (tel ? 540 : 792) * s), foyer = tel ? 690 : 690, X = Math.min(0, Math.max(W - 1373 * s, W / 2 - foyer * s));
-  $("photo").style.cssText += `;width:${1373 * s}px;height:${1146 * s}px;transform:translate(${X}px,${T}px)`;
+  const bas = Ht - 1146 * s, T = Math.max(bas, bt + 10 - 162 * s, Ht - hp - (tel ? 540 : 792) * s), foyer = tel ? 690 : 690, X = Math.min(0, Math.max(W - 1457 * s, W / 2 - foyer * s));
+  $("photo").style.cssText += `;width:${1457 * s}px;height:${1146 * s}px;transform:translate(${X}px,${T}px)`;
   $("branche").style.width = Math.max(230, Math.min(560, W * (debout ? 0.46 : 0.3))) + "px";
 }
 
