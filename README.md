@@ -2,8 +2,9 @@
 
 Une page web qui affiche en direct les mesures d'une station météo Ecowitt (WS2910).
 
-- **La maison** : la photo suit la météo du moment (soleil, ciel couvert, pluie, neige, gel, brume, nuit). La girouette suit le vent. On y lit la température dehors et dedans, la pluie, le vent, la pression et une phrase qui résume le temps.
+- **La maison** : la photo suit la météo du moment (soleil, ciel couvert, pluie, neige, gel, brume, nuit). La girouette suit le vent. On y lit la température dehors et dedans, la pluie, le vent, la pression et une phrase qui résume le temps. Un compas en laiton donne la direction d'où vient le vent.
 - **Les instruments** : une terrasse avec quatre cadrans, trois pluviomètres et une ardoise pour les autres mesures. La lumière du décor suit aussi l'heure et le temps.
+- **Les statistiques** : un carnet où l'on choisit les mesures et la période (24 heures, 7 jours, 30 jours, 1 an ou dates au choix), avec les courbes, la rose des vents et un résumé.
 
 Les mesures sont relues toutes les minutes sur ecowitt.net. Il n'y a ni serveur ni ordinateur à laisser allumé.
 
@@ -29,8 +30,9 @@ Les mesures sont relues toutes les minutes sur ecowitt.net. Il n'y a ni serveur 
 | `donnees.js` | Lecture des mesures et exemples |
 | `ciel.js` | Soleil, lune, nuages, étoiles, pluie et neige |
 | `instruments.js` | Cadrans, pluviomètres et ardoise |
+| `statistiques.js` | Courbes, rose des vents et résumé |
 | `app.js` | Phrases, mise en scène, réglages |
 | `style.css`, `index.html` | Mise en page |
-| `images/` | Maison (été et hiver) et terrasse, chacune par soleil, temps couvert et nuit |
+| `images/` | Maison (été et hiver) et terrasse, chacune par soleil, temps couvert et nuit ; cadre, compas et bureau |
 
 Polices : Bricolage Grotesque et Patrick Hand (licence OFL, voir les fichiers `LICENCE-…`).

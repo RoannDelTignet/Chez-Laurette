@@ -73,7 +73,8 @@ function dessinerMaison(m, A) {
   $("brume").style.opacity = m.hext >= 97 && v < 6 ? 0.75 - A.nuit * 0.45 : m.averse > 4 ? 0.3 - A.nuit * 0.2 : 0;
   tomber($("averse"), m, 1);
   // textes
-  $("t-ext").textContent = nb(m.text) + "°"; $("phrase").textContent = phrase(m, A.c); $("conseil").textContent = conseil(m);
+  $("t-ext").textContent = nb(m.text) + "°"; $("t-hum").textContent = m.hext === null ? "" : "Humidité " + nb(m.hext, 0) + " %";
+  $("compas").hidden = m.dir === null; $("compas-aig").style.transform = `rotate(${m.dir || 0}deg)`; $("compas").setAttribute("aria-label", m.dir === null ? "" : "Le vent vient " + VENTS[Math.round(m.dir / 22.5) % 16]); $("phrase").textContent = phrase(m, A.c); $("conseil").textContent = conseil(m);
   $("q-int").textContent = nb(m.tint) + "°"; $("q-int2").textContent = m.hint === null ? "" : `humidité ${nb(m.hint, 0)} %`;
   $("q-pluie").textContent = nb(m.pjour) + " mm"; $("q-pluie2").textContent = m.averse > 0 ? `il tombe ${nb(m.averse)} mm/h` : "pas de pluie";
   $("q-vent").textContent = nb(m.vent, 0) + " km/h"; $("q-vent2").textContent = (m.dir === null ? "" : VENTS[Math.round(m.dir / 22.5) % 16]) + (m.rafale === null ? "" : `, rafale ${nb(m.rafale, 0)}`);
@@ -96,28 +97,15 @@ function dessinerTerrasse(m, A) {
   D.style.width = l + "px"; D.style.height = l * RATIO[fmt] + "px"; D.style.marginLeft = (W - l) / 2 + "px"; D.style.setProperty("--u", l / 1000 + "px");
   image("in-couvert", `images/terrasse-${fmt}-couvert.webp`, 1); image("in-soleil", `images/terrasse-${fmt}-soleil.webp`, A.soleil); image("in-nuit", `images/terrasse-${fmt}-nuit.webp`, A.nuit);
   D.classList.toggle("nuit", A.nuit > 0.6); D.classList.toggle("mouille", m.averse > 0); $("froid").style.opacity = m.text !== null && m.text <= 0 ? 1 : 0;
-  dessinerInstruments(m, pressionAvant(), fmt); tomber($("averse2"), m, 0.45); dessinerCourbe(H);
+  dessinerInstruments(m, pressionAvant(), fmt); tomber($("averse2"), m, 0.45);
 }
-function dessinerCourbe(h) {
-  const z = $("graphe"); z.replaceChildren(); $("lecture").textContent = ""; const p = h ? h.temp : [];
-  if (p.length < 3) { const q = document.createElement("p"); q.textContent = "La courbe apparaîtra après quelques heures de mesures."; z.append(q); return; }
-  const W = Math.max(300, z.clientWidth), Ht = 220, y0 = 44, y1 = 162, t0 = p[0][0], t1 = p[p.length - 1][0], v = p.map((q) => q[1]), mi = Math.min(...v), ma = Math.max(...v), e = Math.max(3, ma - mi);
-  const X = (t) => 12 + ((t - t0) / (t1 - t0)) * (W - 24), Y = (x) => y1 - ((x - mi) / e) * (y1 - y0), s = forme(z, "svg", { viewBox: `0 0 ${W} ${Ht}`, role: "img", "aria-label": `Minimum ${nb(mi)} degrés, maximum ${nb(ma)} degrés` });
-  const l = p.map((q, i) => (i ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join("");
-  forme(s, "path", { d: `${l}L${X(t1)} 188L${X(t0)} 188Z`, class: "aire" }); forme(s, "path", { d: l, class: "trait" });
-  const d = new Date(t0); d.setMinutes(0, 0, 0); const pas = W < 560 ? 6 : 3;
-  for (let t = d.getTime(); t <= t1; t += 36e5) { const k = new Date(t).getHours(); if (k % pas === 0 && X(t) > 24 && X(t) < W - 24) forme(s, "text", { x: X(t), y: 211, "text-anchor": "middle" }, k === 0 ? "minuit" : k + " h"); }
-  for (const [i, dy] of [[v.indexOf(ma), -14], [v.indexOf(mi), 24]]) { const x = X(p[i][0]); forme(s, "circle", { cx: x, cy: Y(v[i]), r: 6, class: "point" }); forme(s, "text", { x: Math.min(W - 30, Math.max(30, x)), y: Y(v[i]) + dy, "text-anchor": "middle", class: "gros" }, nb(v[i]) + "°"); }
-  const c = forme(s, "line", { y1: 20, y2: 188, class: "curseur", visibility: "hidden" });
-  s.onpointermove = (ev) => { const b = s.getBoundingClientRect(), x = ((ev.clientX - b.left) / b.width) * W, q = p.reduce((a, r) => (Math.abs(X(r[0]) - x) < Math.abs(X(a[0]) - x) ? r : a)); c.setAttribute("x1", X(q[0])); c.setAttribute("x2", X(q[0])); c.setAttribute("visibility", "visible"); $("lecture").textContent = `À ${heure(q[0])} : ${nb(q[1])} °C`; };
-  s.onpointerleave = () => { c.setAttribute("visibility", "hidden"); $("lecture").textContent = ""; };
-}
-
 // --- Fonctionnement ------------------------------------------------------------------------
 function afficher() {
-  if (!M) return; const A = ambiance(M), inst = location.hash === "#instruments";
-  document.body.classList.toggle("p-inst", inst);
-  if (inst) { document.body.classList.toggle("encre", A.nuit < 0.5); dessinerTerrasse(M, A); } else { dessinerMaison(M, A); cadrer(); }
+  const page = ["#instruments", "#statistiques"].includes(location.hash) ? location.hash.slice(1) : "maison", B = document.body.classList;
+  document.body.dataset.page = page; B.remove("defile");
+  if (page === "statistiques" && (M || cles)) afficherStatistiques();
+  if (!M) return; const A = ambiance(M); B.toggle("nuit", A.nuit > 0.6);
+  if (page === "instruments") { B.toggle("encre", A.nuit < 0.5); dessinerTerrasse(M, A); } else if (page === "statistiques") B.remove("encre"); else { dessinerMaison(M, A); cadrer(); }
 }
 function direEtat(t, grave) { document.querySelectorAll(".etat").forEach((e) => { e.textContent = t; e.classList.toggle("grave", !!grave); }); }
 function fraicheur() {
@@ -130,14 +118,14 @@ async function actualiser() {
   try {
     const n = await mesuresActuelles(k); let g = H;
     if (Date.now() - dernierHisto > 6e5) { dernierHisto = Date.now(); try { g = await dernieres24h(k); } catch (e) { dernierHisto = Date.now() - 48e4; } }
-    if (k !== cles) return; M = n; H = g; afficher(); fraicheur(); if (location.hash !== "#instruments") cadrer();
+    if (k !== cles) return; M = n; H = g; afficher(); fraicheur();if (document.body.dataset.page === "maison") cadrer();
   } catch (e) { if (k !== cles) return; direEtat(e.message, true); if (!M) $("phrase").textContent = "Pas de mesures pour l’instant."; cadrer(); }
   clearTimeout(minuteur); minuteur = setTimeout(actualiser, CONFIG.actualisation * 1000);
 }
 function montrerExemple(n) { essai = n; const x = exemple(n); M = x.m; H = x.h; direEtat(""); document.querySelectorAll(".s-essai").forEach((s) => (s.value = n)); afficher(); }
 function demarrer() {
   $("nom").textContent = CONFIG.nom; document.querySelectorAll(".essai").forEach((e) => (e.hidden = !!cles)); $("b-oublier").hidden = !cles;
-  if (cles) { dernierHisto = 0; M = H = null; actualiser(); } else montrerExemple(essai);
+  if (cles) { dernierHisto = 0; M = H = null; afficher(); actualiser(); } else montrerExemple(essai);
 }
 document.querySelectorAll(".s-essai").forEach((s) => { Object.keys(EXEMPLES).forEach((n) => s.append(new Option(n))); s.onchange = () => montrerExemple(s.value); });
 const F = $("f-regl");
@@ -154,7 +142,7 @@ F.onsubmit = async (ev) => {
   $("b-relier").disabled = false;
 };
 document.addEventListener("visibilitychange", () => { if (!document.hidden && cles) actualiser(); });
-$("instruments").onscroll = () => document.body.classList.toggle("defile", $("instruments").scrollTop > 24);
-addEventListener("hashchange", () => { scrollTo(0, 0); $("instruments").scrollTop = 0; afficher(); });
+for (const p of ["instruments", "statistiques"]) $(p).onscroll = () => document.body.classList.toggle("defile", $(p).scrollTop > 24);
+addEventListener("hashchange", () => { scrollTo(0, 0); $("instruments").scrollTop = $("statistiques").scrollTop = 0; afficher(); });
 let attente = 0; addEventListener("resize", () => { clearTimeout(attente); attente = setTimeout(() => { peindreEtoiles($("etoiles")); afficher(); }, 120); });
-peindreEtoiles($("etoiles")); demarrer(); document.fonts && document.fonts.ready.then(() => location.hash !== "#instruments" && cadrer());
+peindreEtoiles($("etoiles")); demarrer(); document.fonts && document.fonts.ready.then(() => document.body.dataset.page === "maison" && cadrer());

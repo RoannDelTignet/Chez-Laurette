@@ -15,12 +15,12 @@
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" href="icone.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <nav>
   <h1 id="nom">Chez Laurette</h1>
-  <div><a href="#instruments" id="l-inst">Instruments</a><a href="#maison" id="l-maison">La maison</a><button type="button" id="b-reglages">Réglages</button></div>
+  <div><a href="#maison" id="l-maison">Maison</a><a href="#instruments" id="l-instruments">Instruments</a><a href="#statistiques" id="l-statistiques">Statistiques</a><button type="button" id="b-reglages" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M10.3 2h3.4l.5 2.6 1.7.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.7 2.6.5v3.4l-2.6.5-.7 1.7 1.5 2.2-2.4 2.4-2.2-1.5-1.7.7-.5 2.6h-3.4l-.5-2.6-1.7-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.7L1.700 14V10.600l2.600-.500.700-1.700L3.500 6.200l2.400-2.400 2.200 1.500 1.700-.700zM12 8.300a3.700 3.700 0 1 0 0 7.400 3.700 3.700 0 0 0 0-7.400z"/></svg></button></div>
 </nav>
 
 <main id="maison" aria-label="Le temps en ce moment">
@@ -34,9 +34,10 @@
   <div id="brume" aria-hidden="true"></div>
   <canvas id="averse" aria-hidden="true"></canvas>
   <div class="texte">
-    <p class="temp" id="t-ext">…</p>
+    <div><p class="temp" id="t-ext">…</p><p class="humide" id="t-hum"></p></div>
     <div class="mots"><p class="phrase" id="phrase">Lecture des mesures…</p><p id="conseil"></p><p class="etat" role="status"></p><label class="essai" hidden>Exemple affiché <select class="s-essai"></select></label></div>
   </div>
+  <figure id="compas" hidden><img id="compas-fond" alt="" src="images/compas.webp"><img id="compas-aig" alt="" src="images/aiguille.webp"></figure>
   <dl class="plaques">
     <div><dt>Dans la maison</dt><dd id="q-int"></dd><dd class="sous" id="q-int2"></dd></div>
     <div><dt>Pluie du jour</dt><dd id="q-pluie"></dd><dd class="sous" id="q-pluie2"></dd></div>
@@ -53,7 +54,25 @@
     <div id="froid" aria-hidden="true"></div>
     <canvas id="averse2" aria-hidden="true"></canvas>
   </div>
-  <section class="courbe"><div class="titre"><h2>La température depuis 24 heures</h2><p id="lecture"></p></div><div id="graphe"></div><p class="etat"></p><label class="essai" hidden>Exemple affiché <select class="s-essai"></select></label></section>
+</main>
+
+<main id="statistiques" aria-label="Statistiques">
+  <div class="feuille">
+    <img class="pince" alt="" src="images/pince.webp">
+    <h2>Carnet de mesures</h2>
+    <p id="st-note"></p>
+    <form id="f-stat">
+      <fieldset class="choix"><legend>Période</legend><div id="st-periodes"></div>
+        <div id="st-dates" hidden><label>Du <input type="date" name="du"></label><label>au <input type="date" name="au"></label></div>
+        <div class="fleches"><button type="button" id="st-av" aria-label="Période précédente">◀</button><output id="st-plage"></output><button type="button" id="st-ap" aria-label="Période suivante">▶</button></div>
+      </fieldset>
+      <fieldset class="choix"><legend>Données à afficher</legend><div id="st-champs"></div></fieldset>
+    </form>
+    <p id="st-etat" role="status"></p>
+    <div id="st-courbes"></div>
+    <div id="st-bulle" hidden></div>
+    <div id="st-resume"></div>
+  </div>
 </main>
 
 <dialog id="reglages" aria-labelledby="h-regl">
@@ -67,10 +86,11 @@
     <div class="actions"><button class="fort" id="b-relier">Relier la station</button><button type="button" id="b-fermer">Fermer</button><button type="button" id="b-oublier" hidden>Oublier les clés</button></div>
   </form>
 </dialog>
-<script src="config.js"></script>
-<script src="donnees.js"></script>
-<script src="ciel.js"></script>
-<script src="instruments.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=3"></script>
+<script src="donnees.js?v=3"></script>
+<script src="ciel.js?v=3"></script>
+<script src="instruments.js?v=3"></script>
+<script src="statistiques.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
