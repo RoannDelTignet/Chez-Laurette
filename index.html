@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" href="icone.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <nav>
@@ -27,15 +27,13 @@
   <div class="ciel" aria-hidden="true"><canvas id="etoiles"></canvas><div id="soleil"></div><canvas id="lune" width="240" height="240"></canvas><canvas id="nuages"></canvas></div>
   <div class="photo" id="photo" aria-hidden="true">
     <img id="ph-couvert" alt=""><img id="ph-soleil" alt=""><img id="ph-nuit" alt=""><img id="ph-givre" alt="">
-    <svg id="girouette" viewBox="-110 -150 220 160"><path d="M0 8V-96" stroke="#17191d" stroke-width="5"/><path d="M-9 8h18L0-26z" fill="#17191d"/><path d="M-34-46h68M0-46" stroke="#17191d" stroke-width="3.5"/><circle cy="-46" r="6" fill="#17191d"/><text x="-44" y="-39" text-anchor="middle">O</text><text x="44" y="-39" text-anchor="middle">E</text>
-      <g id="fleche"><path d="M-70-92H62" stroke="#17191d" stroke-width="5"/><path d="M-92-92l28-14v28z" fill="#17191d"/><path d="M48-92l12-15h30l-13 15 13 15H60z" fill="#17191d"/><path d="M-20-94c-4-14 0-22 6-28-3-6 0-12 5-14l3 5 3-6 3 6c4 3 5 8 4 12 8 6 18 5 24-4 2-6 0-12 4-18 12 8 12 30-2 40-8 6-14 7-18 7z" fill="#17191d"/></g></svg>
   </div>
   <img id="branche" alt="" aria-hidden="true">
   <div id="brume" aria-hidden="true"></div>
   <canvas id="averse" aria-hidden="true"></canvas>
   <div class="texte">
     <div><p class="temp" id="t-ext">…</p><p class="humide" id="t-hum"></p></div>
-    <div class="mots"><p class="phrase" id="phrase">Lecture des mesures…</p><p id="conseil"></p><p class="etat" role="status"></p><label class="essai" hidden>Exemple affiché <select class="s-essai"></select></label></div>
+    <div class="mots"><p class="phrase" id="phrase">Lecture des mesures…</p><div class="suite"><p id="conseil"></p><p class="etat" role="status"></p><label class="essai" hidden>Exemple affiché <select class="s-essai"></select></label></div></div>
   </div>
   <figure id="compas" hidden><img id="compas-fond" alt="" src="images/compas.webp"><img id="compas-aig" alt="" src="images/aiguille.webp"></figure>
   <dl class="plaques">
@@ -86,11 +84,11 @@
     <div class="actions"><button class="fort" id="b-relier">Relier la station</button><button type="button" id="b-fermer">Fermer</button><button type="button" id="b-oublier" hidden>Oublier les clés</button></div>
   </form>
 </dialog>
-<script src="config.js?v=4"></script>
-<script src="donnees.js?v=4"></script>
-<script src="ciel.js?v=4"></script>
-<script src="instruments.js?v=4"></script>
-<script src="statistiques.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="donnees.js?v=5"></script>
+<script src="ciel.js?v=5"></script>
+<script src="instruments.js?v=5"></script>
+<script src="statistiques.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

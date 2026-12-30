@@ -19,12 +19,9 @@ function phrase(m, c) {
 function conseil(m) {
   if (m.piles === 1) return "Les piles du capteur du jardin sont à changer.";
   if (m.rafale >= 50) return "Mettez à l’abri ce qui pourrait s’envoler.";
-  if (m.averse > 0) return "Rentrez le linge !";
   if (m.text !== null && m.text <= 2) return "Protégez les plantes fragiles.";
   if (m.uv >= 6) return "Le soleil tape : chapeau et crème solaire.";
   if (hauteurSoleil(m.heure) < 4) return "";
-  if (m.hext > 85) return "Le linge sèchera mal dehors.";
-  if (m.hext !== null && m.hext < 70 && m.vent >= 3 && m.vent < 35 && m.text > 8) return "Bon moment pour étendre le linge.";
   return "";
 }
 function pressionAvant() {
@@ -66,7 +63,6 @@ function dessinerMaison(m, A) {
   $("lune").style.opacity = A.nuit > 0.5 ? 1 : 0; if (A.nuit > 0.5) peindreLune($("lune"), phaseLune(m.heure));
   // vent
   const v = m.vent || 0, d = m.dir === null ? 270 : m.dir, x = Math.sin(d * RAD);
-  $("fleche").setAttribute("transform", `scale(${(x > 0 ? -1 : 1) * Math.max(0.28, Math.abs(x))} 1)`); $("girouette").style.opacity = m.dir === null ? 0 : 1;
   const B = $("branche"), feuilles = !froid; B.hidden = !feuilles; if (feuilles && !B.getAttribute("src")) B.src = adresse("images/branche.webp");
   B.style.setProperty("--a", Math.min(7, 0.5 + v * 0.14) + "deg"); B.style.setProperty("--d", Math.max(0.9, 5 - v * 0.085) + "s");
   B.style.filter = `${A.mois > 7 ? "hue-rotate(-" + (A.mois - 7) * 16 + "deg) " : ""}brightness(${(0.72 + 0.28 * A.soleil) * (1 - A.nuit * 0.84)}) saturate(${0.75 + 0.25 * A.soleil})`;
@@ -85,7 +81,8 @@ function dessinerMaison(m, A) {
 function cadrer() {
   const W = $("maison").clientWidth, Ht = $("maison").clientHeight; if (!W) return;
   const tel = W < 600, debout = Ht > W, s = Math.max(W / 1373, tel ? 0.53 : debout ? (W * 1.1) / 1373 : 0), hp = document.querySelector(".plaques").offsetHeight + 26, tx = document.querySelector(".texte"), bt = tx.offsetTop + tx.offsetHeight;
-  const bas = Ht - 1146 * s, T = Math.max(bas, Math.min(bt - 158 * s, Ht - hp - (tel ? 540 : debout ? 792 : Ht < 760 ? 700 : 775) * s)), foyer = tel ? 690 : 690, X = Math.min(0, Math.max(W - 1373 * s, W / 2 - foyer * s));
+  // le toit commence toujours sous le texte ; s'il reste de la place, la maison se pose sur les cadres
+  const bas = Ht - 1146 * s, T = Math.max(bas, bt + 10 - 162 * s, Ht - hp - (tel ? 540 : 792) * s), foyer = tel ? 690 : 690, X = Math.min(0, Math.max(W - 1373 * s, W / 2 - foyer * s));
   $("photo").style.cssText += `;width:${1373 * s}px;height:${1146 * s}px;transform:translate(${X}px,${T}px)`;
   $("branche").style.width = Math.max(230, Math.min(560, W * (debout ? 0.46 : 0.3))) + "px";
 }
