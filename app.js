@@ -75,7 +75,7 @@ function dessinerMaison(m, A) {
   $("compas").hidden = m.dir === null; $("compas-aig").style.transform = `rotate(${m.dir || 0}deg)`; $("compas").setAttribute("aria-label", m.dir === null ? "" : "Le vent vient " + VENTS[Math.round(m.dir / 22.5) % 16]); $("phrase").textContent = phrase(m, A.c); $("conseil").textContent = conseil(m);
   $("q-int").textContent = nb(m.tint) + "°"; $("q-int2").textContent = m.hint === null ? "" : `humidité ${nb(m.hint, 0)} %`;
   $("q-pluie").textContent = nb(m.pjour) + " mm"; $("q-pluie2").textContent = m.averse > 0 ? `il tombe ${nb(m.averse)} mm/h` : "pas de pluie";
-  $("q-vent").textContent = nb(m.vent, 0) + " km/h"; $("q-vent2").textContent = (m.dir === null ? "" : VENTS[Math.round(m.dir / 22.5) % 16]) + (m.rafale === null ? "" : `, rafale ${nb(m.rafale, 0)}`);
+  $("q-vent").textContent = nb(m.vent, 0) + " km/h"; $("q-vent2").textContent = (m.dir === null ? "" : VENTS[Math.round(m.dir / 22.5) % 16]) + (m.rafale === null ? "" : `, rafale\u00a0${nb(m.rafale, 0)}\u00a0km/h`);
   const av = pressionAvant(), e = av === null || m.prel === null ? null : m.prel - av;
   $("q-pres").textContent = m.prel === null ? "–" : Math.round(m.prel) + " hPa"; $("q-pres2").textContent = e === null ? "au niveau de la mer" : e > 1 ? "en hausse depuis 3 h" : e < -1 ? "en baisse depuis 3 h" : "stable depuis 3 h";
 }
