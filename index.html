@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" href="icone.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <nav>
@@ -49,7 +49,7 @@
   <div class="decor" id="decor">
     <img id="in-couvert" alt=""><img id="in-soleil" alt=""><img id="in-nuit" alt="">
     <svg id="cadrans" role="img" aria-label="Cadrans et pluviomètres"></svg>
-    <dl id="ardoise"></dl>
+    <div id="ardoise"></div>
     <div id="froid" aria-hidden="true"></div>
     <canvas id="averse2" aria-hidden="true"></canvas>
   </div>
@@ -57,7 +57,6 @@
 
 <main id="statistiques" aria-label="Statistiques">
   <div class="feuille">
-    <img class="pince" alt="" src="images/pince.webp">
     <form id="f-stat">
       <div class="entete"><div><h2>Carnet de mesures</h2><p id="st-note"></p></div>
         <div class="temps"><div id="st-periodes" role="radiogroup" aria-label="Période"></div>
@@ -68,6 +67,7 @@
     </form>
     <p id="st-etat" role="status"></p>
     <div id="st-courbes"></div>
+    <img class="fleurs g" src="images/fleurs-g.webp" alt=""><img class="fleurs d" src="images/fleurs-d.webp" alt="">
     <div id="st-bulle" hidden></div>
   </div>
 </main>
@@ -79,15 +79,16 @@
     <label>Clé d’application <input name="app" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
     <label>Clé API <input name="api" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
     <label>Adresse MAC de la console <input name="mac" placeholder="AA:BB:CC:DD:EE:FF" autocomplete="off" spellcheck="false" required></label>
+    <p id="etat-station"></p>
     <p id="err" role="alert"></p>
     <div class="actions"><button class="fort" id="b-relier">Relier la station</button><button type="button" id="b-fermer">Fermer</button><button type="button" id="b-oublier" hidden>Oublier les clés</button></div>
   </form>
 </dialog>
-<script src="config.js?v=10"></script>
-<script src="donnees.js?v=10"></script>
-<script src="ciel.js?v=10"></script>
-<script src="instruments.js?v=10"></script>
-<script src="statistiques.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="config.js?v=11"></script>
+<script src="donnees.js?v=11"></script>
+<script src="ciel.js?v=11"></script>
+<script src="instruments.js?v=11"></script>
+<script src="statistiques.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

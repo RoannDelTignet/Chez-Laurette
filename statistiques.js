@@ -125,20 +125,23 @@ function stPanneau(dest, u, champs, S, p, pas, Ht, titre = true) {
   const mini = u === "hPa" ? 6 : u === "°C" ? 4 : u === "" ? 3 : 2; if (hi - lo < mini) { if (lo !== 0) lo -= (mini - hi + lo) / 2; hi = lo + mini; }
   const br = (hi - lo) / 4, e = 10 ** Math.floor(Math.log10(br)), s = Math.max(u === "" ? 1 : 0, [1, 2, 5, 10].find((k) => k * e >= br) * e); lo = Math.floor(lo / s + 1e-6) * s; hi = Math.ceil(hi / s - 1e-6) * s; if (u === "%") hi = Math.min(100, hi);
   const Y = (v) => y1 - ((v - lo) / (hi - lo)) * (y1 - y0), sv = forme(sec, "svg", { viewBox: `0 0 ${W} ${Ht}`, tabindex: 0, role: "img", "aria-label": PANNEAUX[u] + ". Valeurs dans les chiffres clés." });
-  // papier millimétré
-  const id = "mm" + Object.keys(PANNEAUX).indexOf(u), pt = forme(forme(sv, "defs", {}), "pattern", { id, width: 30, height: 30, patternUnits: "userSpaceOnUse", x: g, y: y0 });
-  forme(pt, "path", { d: "M6 0V30M12 0V30M18 0V30M24 0V30M0 6H30M0 12H30M0 18H30M0 24H30", stroke: "#e0a878", "stroke-opacity": 0.24, "stroke-width": 0.6 }); forme(pt, "path", { d: "M0 0V30M0 0H30", stroke: "#dc9a68", "stroke-opacity": 0.42, "stroke-width": 0.9 });
-  forme(sv, "rect", { x: g, y: y0, width: W - g - dr, height: y1 - y0, fill: `url(#${id})`, stroke: "#cf9a6e", "stroke-width": 1 });
-  for (let v = lo; v <= hi + s / 9; v += s) { forme(sv, "path", { d: `M${g} ${Y(v)}H${W - dr}`, stroke: "#a77a55", "stroke-opacity": 0.55, "stroke-width": 0.9 }); forme(sv, "text", { x: g - 7, y: Y(v) + 4.5, "text-anchor": "end" }, nb(v, s < 1 ? 1 : 0)); }
+  // fond : nuits ombrées sur les périodes courtes, dégradés sous les courbes
+  const id = "dg" + stTraces.length + u.length, df = forme(sv, "defs", {}); for (const c of champs) { const gr = forme(df, "linearGradient", { id: id + c, x1: 0, y1: 0, x2: 0, y2: 1 }); forme(gr, "stop", { offset: 0, "stop-color": COURBES[c].c, "stop-opacity": pluie ? 1 : champs.length > 1 ? 0.16 : 0.3 }); forme(gr, "stop", { offset: 1, "stop-color": pluie ? "#6fb0e6" : COURBES[c].c, "stop-opacity": pluie ? 1 : 0.02 }); }
+  forme(sv, "rect", { x: g, y: y0, width: W - g - dr, height: y1 - y0, fill: "#fff", rx: 6 });
+  if (p.b - p.a <= 8 * JOUR) for (const [a, b] of stNuits(p)) forme(sv, "rect", { x: X(a), y: y0, width: Math.max(0, X(b) - X(a)), height: y1 - y0, fill: "#33558f", "fill-opacity": 0.09 });
+  for (let v = lo; v <= hi + s / 9; v += s) { forme(sv, "path", { d: `M${g} ${Y(v)}H${W - dr}`, stroke: "#c9d3df", "stroke-width": 1 }); forme(sv, "text", { x: g - 7, y: Y(v) + 4.5, "text-anchor": "end" }, nb(v, s < 1 ? 1 : 0)); }
   if (lo < 0 && hi > 0) forme(sv, "path", { d: `M${g} ${Y(0)}H${W - dr}`, stroke: "#22303f", "stroke-width": 1.2 });
-  for (const [t, x] of stGrad(p, W)) { if (X(t) > g + 1) forme(sv, "path", { d: `M${X(t)} ${y1}v5`, stroke: "#8a6a4c" }); if (X(t) > g + 14 && X(t) < W - 20) forme(sv, "text", { x: X(t), y: Ht - 8, "text-anchor": "middle" }, x); }
+  for (const [t, x] of stGrad(p, W)) { if (X(t) > g + 1) forme(sv, "path", { d: `M${X(t)} ${y1}v5`, stroke: "#9aa8b8" }); if (X(t) > g + 14 && X(t) < W - 20) forme(sv, "text", { x: X(t), y: Ht - 8, "text-anchor": "middle" }, x); }
   const T = { sv, X, Y, y0, y1, W, u, champs, S, pluie };
-  if (pluie) for (const [t, v] of pluie.barres) { if (!v) continue; const g0 = Math.max(g, X(t)) + 1, d0 = Math.min(W - dr, X(pluie.suiv(t))) - 1, l = Math.min(30, Math.max(1.5, d0 - g0)), a = (g0 + d0 - l) / 2, y = Y(v), r = Math.min(4, l / 2, y1 - y); forme(sv, "path", { d: `M${a} ${y1}V${y + r}Q${a} ${y} ${a + r} ${y}H${a + l - r}Q${a + l} ${y} ${a + l} ${y + r}V${y1}Z`, fill: COURBES.pluie.c }); }
+  if (pluie) for (const [t, v] of pluie.barres) { if (!v) continue; const g0 = Math.max(g, X(t)) + 1, d0 = Math.min(W - dr, X(pluie.suiv(t))) - 1, l = Math.min(30, Math.max(1.5, d0 - g0)), a = (g0 + d0 - l) / 2, y = Y(v), r = Math.min(4, l / 2, y1 - y); forme(sv, "path", { d: `M${a} ${y1}V${y + r}Q${a} ${y} ${a + r} ${y}H${a + l - r}Q${a + l} ${y} ${a + l} ${y + r}V${y1}Z`, fill: `url(#${id}pluie)` }); }
   else for (const c of champs) {
     const q = S[c]; if (!q.length) continue; const trou = Math.max({ "5min": 40 * 6e4, "30min": 2 * HEURE, "4hour": 13 * HEURE, "1day": 3 * JOUR }[pas], 0); let d = "";
     q.forEach((x, i) => { d += (i && x[0] - q[i - 1][0] < trou ? "L" : "M") + X(x[0]).toFixed(1) + " " + Y(x[1]).toFixed(1); });
-    forme(sv, "path", { d, fill: "none", stroke: COURBES[c].c, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }); if (q.length === 1) forme(sv, "circle", { cx: X(q[0][0]), cy: Y(q[0][1]), r: 4, fill: COURBES[c].c });
+    let ai = "", i0 = 0; const bloc = (i) => { if (i - i0 > 1) ai += "M" + X(q[i0][0]).toFixed(1) + " " + y1 + q.slice(i0, i).map((x) => "L" + X(x[0]).toFixed(1) + " " + Y(x[1]).toFixed(1)).join("") + "L" + X(q[i - 1][0]).toFixed(1) + " " + y1 + "Z"; i0 = i; };
+    q.forEach((x, i) => { if (i && x[0] - q[i - 1][0] >= trou) bloc(i); }); bloc(q.length); forme(sv, "path", { d: ai, fill: `url(#${id}${c})` });
+    forme(sv, "path", { d, fill: "none", stroke: COURBES[c].c, "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }); if (q.length === 1) forme(sv, "circle", { cx: X(q[0][0]), cy: Y(q[0][1]), r: 4, fill: COURBES[c].c });
   }
+  if (!pluie && champs.length <= 2 && u !== "") for (const c of champs) if (S[c].length > 2) { const { mi, ma } = stBornes(S[c]); for (const [x, y] of COURBES[c].zero ? [[ma, -11]] : [[ma, -11], [mi, 20]]) { const X1 = X(x[0]), Y1 = Y(x[1]), h = Y1 + y < y0 + 12 || Y1 + y > y1 - 3 ? -y + 8 : y; forme(sv, "circle", { cx: X1, cy: Y1, r: 4.5, fill: "#fff", stroke: COURBES[c].c, "stroke-width": 2.5 }); forme(sv, "text", { x: Math.min(W - dr - 26, Math.max(g + 26, X1)), y: Y1 + h, "text-anchor": "middle", class: "pic" }, nb(x[1], COURBES[c].d === undefined ? 1 : COURBES[c].d) + (u === "°C" ? "°" : "")); } }
   T.cur = forme(sv, "path", { stroke: "#22303f", "stroke-width": 1, visibility: "hidden" }); T.pts = forme(sv, "g", {}); stTraces.push(T);
   const vers = (x) => p.a + ((Math.min(W - dr, Math.max(g, x)) - g) / (W - g - dr)) * (p.b - p.a);
   sv.onpointermove = sv.onpointerdown = (ev) => { const b = sv.getBoundingClientRect(); stViser(vers(((ev.clientX - b.left) / b.width) * W), T, ev.clientX, ev.clientY); };
@@ -150,7 +153,7 @@ function stViser(t, T0, cx, cy) {
   for (const T of stTraces) {
     T.pts.replaceChildren(); T.cur.setAttribute("d", `M${T.X(t)} ${T.y0}V${T.y1}`); T.cur.setAttribute("visibility", "visible");
     if (T.pluie) { const b = T.pluie.barres.filter((x) => x[0] <= t).pop(); if (b) { L.push(["pluie", b[1], T]); if (T === T0) quand = [b[0], T.pluie.suiv(b[0])]; } }
-    else for (const c of T.champs) { if (!T.S[c].length) continue; const q = pres(T.S[c]); if (Math.abs(q[0] - t) > (stTraces.p.b - stTraces.p.a) / 12) continue; L.push([c, q[1], T]); forme(T.pts, "circle", { cx: T.X(q[0]), cy: T.Y(q[1]), r: 4.5, fill: COURBES[c].c, stroke: "#f7f1e1", "stroke-width": 2 }); if (T === T0 && !quand) quand = [q[0]]; }
+    else for (const c of T.champs) { if (!T.S[c].length) continue; const q = pres(T.S[c]); if (Math.abs(q[0] - t) > (stTraces.p.b - stTraces.p.a) / 12) continue; L.push([c, q[1], T]); forme(T.pts, "circle", { cx: T.X(q[0]), cy: T.Y(q[1]), r: 4.5, fill: COURBES[c].c, stroke: "#fff", "stroke-width": 2 }); if (T === T0 && !quand) quand = [q[0]]; }
   }
   const B = $("st-bulle"), d = stTraces.p.b - stTraces.p.a, w = quand ? quand[0] : t, h = document.createElement("p");
   h.textContent = quand && quand[1] ? (d <= 1.05 * JOUR ? `de ${heure(quand[0])} à ${heure(quand[1])}` : d <= 62 * JOUR ? stDate(w, { weekday: "long", day: "numeric", month: "long" }) : stDate(w, { month: "long", year: "numeric" })) : d > 31.1 * JOUR ? stDate(w, { day: "numeric", month: "long", year: "numeric" }) : stDate(w, { weekday: "short", day: "numeric", month: "short" }) + " à " + heure(w);
@@ -160,6 +163,10 @@ function stViser(t, T0, cx, cy) {
 function stLacher() { $("st-bulle").hidden = true; for (const T of stTraces) { T.cur.setAttribute("visibility", "hidden"); T.pts.replaceChildren(); } }
 const stVal = (c, v) => nb(v, COURBES[c].d === undefined ? 1 : COURBES[c].d) + (COURBES[c].u ? " " + COURBES[c].u : "");
 
+function stNuits(p) {
+  const L = []; let deb = null;
+  for (let t = p.a; t <= p.b; t += 6e5) { const n = hauteurSoleil(t) < -0.83; if (n && deb === null) deb = t; if (!n && deb !== null) { L.push([deb, t]); deb = null; } } if (deb !== null) L.push([deb, p.b]); return L;
+}
 // Rose des vents : part du temps par direction
 function stSecteurs(dir, vent) {
   const v = new Map((vent || []).map((q) => q)), N = Array(16).fill(0); let calme = 0;
@@ -169,9 +176,9 @@ function stSecteurs(dir, vent) {
 function stRose(sec, dir, vent) {
   if (!dir.length) { const q = document.createElement("p"); q.textContent = "Pas de mesures pour cette période."; sec.append(q); return; }
   const { N, calme } = stSecteurs(dir, vent), mx = Math.max(10, Math.ceil(Math.max(...N) / 5) * 5), sv = forme(sec, "svg", { viewBox: "-190 -170 380 340", role: "img", "aria-label": "Rose des vents : part du temps par direction", style: "max-width:27rem;margin-inline:auto;cursor:default" }), P = (r, a) => [r * Math.sin(a * RAD), -r * Math.cos(a * RAD)];
-  for (let i = 1; i <= 4; i++) forme(sv, "circle", { r: 33 * i, fill: "none", stroke: "#cf9a6e", "stroke-width": i === 4 ? 1.6 : 0.8 });
-  for (let i = 0; i < 16; i++) { const q = P(132, i * 22.5); forme(sv, "path", { d: `M0 0L${q}`, stroke: "#dcae86", "stroke-width": i % 4 ? 0.5 : 1 }); }
-  N.forEach((v, i) => { if (!v) return; const r = (132 * v) / mx, a = P(r, i * 22.5 - 9.5), b = P(r, i * 22.5 + 9.5), s = forme(sv, "path", { d: `M0 0L${a}A${r} ${r} 0 0 1 ${b}Z`, fill: COURBES.dir.c, stroke: "#f7f1e1", "stroke-width": 2 }); forme(s, "title", {}, `Vent ${VENTS[i]} : ${nb(v, 0)} % du temps`); });
+  for (let i = 1; i <= 4; i++) forme(sv, "circle", { r: 33 * i, fill: "none", stroke: "#b9c6d6", "stroke-width": i === 4 ? 1.6 : 0.8 });
+  for (let i = 0; i < 16; i++) { const q = P(132, i * 22.5); forme(sv, "path", { d: `M0 0L${q}`, stroke: "#cdd7e2", "stroke-width": i % 4 ? 0.5 : 1 }); }
+  N.forEach((v, i) => { if (!v) return; const r = (132 * v) / mx, a = P(r, i * 22.5 - 9.5), b = P(r, i * 22.5 + 9.5), s = forme(sv, "path", { d: `M0 0L${a}A${r} ${r} 0 0 1 ${b}Z`, fill: COURBES.dir.c, stroke: "#fff", "stroke-width": 2 }); forme(s, "title", {}, `Vent ${VENTS[i]} : ${nb(v, 0)} % du temps`); });
   [["N", 0], ["NE", 45], ["E", 90], ["SE", 135], ["S", 180], ["SO", 225], ["O", 270], ["NO", 315]].forEach(([t, a]) => { const q = P(150, a); forme(sv, "text", { x: q[0], y: q[1] + 5, "text-anchor": "middle", style: t.length < 2 ? "font-weight:700;font-size:17px;fill:#22303f" : "" }, t); });
   forme(sv, "text", { x: 58, y: -128 }, mx + " %"); const p = document.createElement("p"); p.style.textAlign = "center"; p.textContent = `Le plus souvent ${VENTS[N.indexOf(Math.max(...N))]}, ${nb(Math.max(...N), 0)} % du temps.` + (calme >= 0.5 ? ` Sans vent : ${nb(calme, 0)} %.` : ""); sec.append(p);
 }
@@ -196,17 +203,30 @@ function stFiche(dest, c, S, p, bascule) {
   if (!S[c].length) { l.append(stTerme("Pas de mesures", "–")); return; }
   const { mi, ma, moy } = stBornes(S[c]), z = COURBES[c].zero; if (!z) l.append(stTerme("Minimum", stVal(c, mi[1]), stQuand(mi[0], p))); if (c !== "uv") l.append(stTerme("Moyenne", stVal(c, moy))); l.append(stTerme("Maximum", stVal(c, ma[1]), stQuand(ma[0], p)));
 }
-// Petite courbe des cartes de la vue d'ensemble
-function stMini(dest, champs, S, p) {
-  const W = 300, H = 74, sv = forme(dest, "svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", "aria-hidden": "true" }), X = (t) => ((t - p.a) / (p.b - p.a)) * W;
-  if (champs[0] === "pluie") { const { barres, suiv } = stPluie(S.pluie, p), mx = Math.max(1, ...barres.map((b) => b[1])); for (const [t, v] of barres) if (v) forme(sv, "rect", { x: X(Math.max(t, p.a)) + 0.8, y: H - (v / mx) * (H - 6), width: Math.max(1, X(suiv(t)) - X(t) - 1.6), height: (v / mx) * (H - 6), fill: COURBES.pluie.c }); forme(sv, "path", { d: `M0 ${H - 0.5}H${W}`, stroke: "#a77a55", "stroke-opacity": 0.6 }); return; }
-  const v = champs.flatMap((c) => S[c].map((q) => q[1])); if (!v.length) return; let lo = COURBES[champs[0]].zero ? 0 : v.reduce((a, b) => Math.min(a, b)), hi = v.reduce((a, b) => Math.max(a, b)); if (hi - lo < 2) { hi += 1; lo -= lo ? 1 : 0; }
-  forme(sv, "path", { d: `M0 ${H - 0.5}H${W}`, stroke: "#a77a55", "stroke-opacity": 0.6 });
-  for (const c of champs) forme(sv, "path", { d: S[c].map((q, i) => (i ? "L" : "M") + X(q[0]).toFixed(1) + " " + (H - 4 - ((q[1] - lo) / (hi - lo)) * (H - 10)).toFixed(1)).join(""), fill: "none", stroke: COURBES[c].c, "stroke-width": 2, "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" });
+// Courbe en pied de carte
+function stMini(dest, champs, S, p, large) {
+  const W = large ? 620 : 300, H = 84, c = champs[0], sv = forme(dest, "svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", "aria-hidden": "true", class: "mini" }), X = (t) => ((t - p.a) / (p.b - p.a)) * W, id = "mi" + c;
+  const gr = forme(forme(sv, "defs", {}), "linearGradient", { id, x1: 0, y1: 0, x2: 0, y2: 1 }); forme(gr, "stop", { offset: 0, "stop-color": COURBES[c].c, "stop-opacity": c === "pluie" ? 0.95 : 0.38 }); forme(gr, "stop", { offset: 1, "stop-color": c === "pluie" ? "#6fb0e6" : COURBES[c].c, "stop-opacity": c === "pluie" ? 0.95 : 0.06 });
+  if (c === "pluie") { const { barres, suiv } = stPluie(S.pluie, p), mx = Math.max(1, ...barres.map((b) => b[1])); for (const [t, v] of barres) if (v) forme(sv, "rect", { x: X(Math.max(t, p.a)) + 1.5, y: H - (v / mx) * (H - 8), width: Math.max(1, X(suiv(t)) - X(t) - 3), height: (v / mx) * (H - 8) + 6, rx: 3, fill: `url(#${id})` }); return; }
+  const q = S[c]; if (q.length < 2) return; const v = q.map((x) => x[1]); let lo = COURBES[c].zero ? 0 : v.reduce((a, b) => Math.min(a, b)), hi = v.reduce((a, b) => Math.max(a, b)); if (hi - lo < 2) { hi += 1; lo -= lo ? 1 : 0; }
+  const d = q.map((x, i) => (i ? "L" : "M") + X(x[0]).toFixed(1) + " " + (H - 14 - ((x[1] - lo) / (hi - lo)) * (H - 22)).toFixed(1)).join("");
+  forme(sv, "path", { d: d + `L${X(q[q.length - 1][0])} ${H}L${X(q[0][0])} ${H}Z`, fill: `url(#${id})` }); forme(sv, "path", { d, fill: "none", stroke: COURBES[c].c, "stroke-width": 2.5, "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" });
 }
+// Petits dessins des thèmes
+const DESSINS = {
+  ensemble: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
+  temp: '<path d="M9 5a3 3 0 0 1 6 0v8.2a5 5 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="17.200" r="2.700"/><path d="M11 8h2v8h-2z"/>',
+  hum: '<path d="M9 3.500c3 3.900 5 6.500 5 9.200a5 5 0 0 1-10 0C4 10 6 7.400 9 3.500z"/><path d="M17.500 11c1.900 2.500 3 4.100 3 5.900a3 3 0 0 1-6 0c0-1.800 1.100-3.400 3-5.900z"/>',
+  pluie: '<path d="M7 14a4 4 0 0 1-.3-8A5.500 5.500 0 0 1 17.300 7 3.500 3.500 0 0 1 17 14z"/><path d="M8 16.500 7 20M12.500 16.500l-1 3.500M17 16.500 16 20" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/>',
+  vent: '<path d="M3 9h11a2.700 2.700 0 1 0-2.700-2.700M3 13h15a2.800 2.800 0 1 1-2.800 2.800M3 17h7.500a2 2 0 1 1-2 2" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/>',
+  pres: '<circle cx="12" cy="12" r="8.300" fill="none" stroke="currentColor" stroke-width="1.900"/><path d="M11 13.200 15.800 7.500 13 14.200z"/><circle cx="12" cy="13.200" r="1.700"/>',
+  soleil: '<circle cx="12" cy="12" r="4.300"/><path d="M12 2.800v2.400M12 18.800v2.400M2.800 12h2.400M18.800 12h2.400M5.500 5.500l1.700 1.700M16.800 16.800l1.700 1.700M5.500 18.500l1.700-1.700M16.800 7.200l1.700-1.700" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  comparer: '<path d="M3 16l5-6 4 3 8-8M3 20l5-3 5 1 7-5" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+const stDessin = (k) => { const s = document.createElement("span"); s.className = "dessin"; s.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${DESSINS[k]}</svg>`; return s; };
 function stEnsemble(dest, S, p) {
   const G = document.createElement("div"); G.className = "cartes"; dest.append(G);
-  const B = (c) => (S[c].length ? stBornes(S[c]) : null), carte = (v, gros, petit, champs) => { const b = document.createElement("button"), h = document.createElement("h3"), g = document.createElement("p"), q = document.createElement("p"); b.type = "button"; b.className = "carte"; b.style.setProperty("--c", THEMES[v].c); h.textContent = THEMES[v].nom; g.className = "gros"; g.textContent = gros || "–"; q.textContent = gros ? petit : "Pas de mesures"; b.append(h, g, q); if (gros) stMini(b, champs, S, p); b.onclick = () => stAller(v); G.append(b); };
+  const B = (c) => (S[c].length ? stBornes(S[c]) : null), carte = (v, gros, petit, champs) => { const b = document.createElement("button"), h = document.createElement("h3"), g = document.createElement("p"), q = document.createElement("p"); b.type = "button"; b.className = "carte " + v; b.style.setProperty("--c", THEMES[v].c); h.textContent = THEMES[v].nom; g.className = "gros"; g.textContent = gros || "–"; q.textContent = gros ? petit : "Pas de mesures"; h.prepend(stDessin(v)); b.append(h, g, q); if (gros) stMini(b, champs, S, p, v === "temp" || v === "soleil"); b.onclick = () => stAller(v); G.append(b); };
   const t = B("text"), ti = B("tint"), h = B("hext"), hi = B("hint"), r = B("rafale"), pr = B("prel"), s = B("soleil"), uv = B("uv"), k = stPluieCles(S, p);
   carte("temp", t && `${nb(t.mi[1])}° à ${nb(t.ma[1])}°`, "au jardin" + (ti ? `, ${nb(ti.moy)}° en moyenne dans la maison` : ""), ["text"]);
   carte("pluie", k && nb(k.tot) + " mm", k && (k.n ? `${k.n} ${k.un}${k.n > 1 && k.un !== "mois" ? "s" : ""} avec pluie` : "pas de pluie"), ["pluie"]);
@@ -224,7 +244,7 @@ function stControles() {
   const P = $("st-periodes"); if (P.children.length) return;
   const puce = (type, name, value, texte, coche, couleur) => { const l = document.createElement("label"), i = document.createElement("input"), t = document.createElement("span"); l.className = "puce"; Object.assign(i, { type, name, value, checked: coche }); l.append(i); if (couleur) { const s = document.createElement("i"); l.style.setProperty("--c", couleur); l.append(s); } t.textContent = texte; l.append(t); return l; };
   for (const k in PERIODES) P.append(puce("radio", "periode", k, PERIODES[k], ST.periode === k));
-  for (const k in THEMES) { const l = puce("radio", "vue", k, THEMES[k].nom, ST.vue === k, THEMES[k].c); l.className = "onglet"; if (THEMES[k].court) { const c = document.createElement("span"); c.className = "court"; c.textContent = THEMES[k].court; l.querySelector("span").className = "long"; l.append(c); } $("st-onglets").append(l); }
+  for (const k in THEMES) { const l = puce("radio", "vue", k, THEMES[k].nom, ST.vue === k, THEMES[k].c); l.className = "onglet"; l.querySelector("i").replaceWith(stDessin(k)); if (THEMES[k].court) { const c = document.createElement("span"); c.className = "court"; c.textContent = THEMES[k].court; l.lastElementChild.className = "long"; l.append(c); } $("st-onglets").append(l); }
   for (const k in THEMES) { const c = k === "vent" ? ["vent", "rafale", "dir"] : THEMES[k].champs; if (!c) continue; const d = document.createElement("div"), b = document.createElement("b"); b.textContent = THEMES[k].nom; d.append(b); for (const x of c) d.append(puce("checkbox", "champ", x, c.length === 1 ? COURBES[x].nom : { text: "Jardin", tint: "Maison", ressenti: "Ressentie", rosee: "Point de rosée", hext: "Jardin", hint: "Maison", vent: "Vent moyen", rafale: "Rafales", dir: "Direction", soleil: "Lumière", uv: "Indice UV" }[x], ST.champs.includes(x), COURBES[x].c)); $("st-champs").append(d); }
   const F = $("f-stat"); F.elements.du.value = ST.du; F.elements.au.value = ST.au; F.onsubmit = (e) => e.preventDefault();
   F.onchange = (ev) => {
