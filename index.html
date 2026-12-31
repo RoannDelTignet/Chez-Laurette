@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" href="icone.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <nav>
@@ -58,19 +58,17 @@
 <main id="statistiques" aria-label="Statistiques">
   <div class="feuille">
     <img class="pince" alt="" src="images/pince.webp">
-    <h2>Carnet de mesures</h2>
-    <p id="st-note"></p>
     <form id="f-stat">
-      <fieldset class="choix"><legend>Période</legend><div id="st-periodes"></div>
-        <div id="st-dates" hidden><label>Du <input type="date" name="du"></label><label>au <input type="date" name="au"></label></div>
-        <div class="fleches"><button type="button" id="st-av" aria-label="Période précédente">◀</button><output id="st-plage"></output><button type="button" id="st-ap" aria-label="Période suivante">▶</button></div>
-      </fieldset>
-      <fieldset class="choix"><legend>Données à afficher</legend><div id="st-champs"></div></fieldset>
+      <div class="entete"><div><h2>Carnet de mesures</h2><p id="st-note"></p></div>
+        <div class="temps"><div id="st-periodes" role="radiogroup" aria-label="Période"></div>
+          <div class="fleches"><button type="button" id="st-av" aria-label="Période précédente">◀</button><output id="st-plage"></output><button type="button" id="st-ap" aria-label="Période suivante">▶</button><button type="button" id="st-auj">Aujourd’hui</button></div>
+          <div id="st-dates" hidden><label>Du <input type="date" name="du"></label><label>au <input type="date" name="au"></label></div></div></div>
+      <div id="st-onglets" role="radiogroup" aria-label="Thème"></div>
+      <div id="st-champs" role="group" aria-label="Mesures à superposer" hidden></div>
     </form>
     <p id="st-etat" role="status"></p>
     <div id="st-courbes"></div>
     <div id="st-bulle" hidden></div>
-    <div id="st-resume"></div>
   </div>
 </main>
 
@@ -85,11 +83,11 @@
     <div class="actions"><button class="fort" id="b-relier">Relier la station</button><button type="button" id="b-fermer">Fermer</button><button type="button" id="b-oublier" hidden>Oublier les clés</button></div>
   </form>
 </dialog>
-<script src="config.js?v=8"></script>
-<script src="donnees.js?v=8"></script>
-<script src="ciel.js?v=8"></script>
-<script src="instruments.js?v=8"></script>
-<script src="statistiques.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="donnees.js?v=9"></script>
+<script src="ciel.js?v=9"></script>
+<script src="instruments.js?v=9"></script>
+<script src="statistiques.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
