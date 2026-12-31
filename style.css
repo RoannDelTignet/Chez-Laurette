@@ -47,12 +47,12 @@ dt{font-weight:600;font-size:1rem}.plaques dd{font-size:clamp(1.7rem,3vw,2.5rem)
 #froid{pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(225,240,252,.42) 100%);transition:opacity 1s}#averse2{pointer-events:none}
 #cadrans text{font-family:Bricolage,sans-serif;fill:#2a231a}.nb{font-size:14px;font-weight:600}.nom{font-size:12px;font-weight:600}.val{font-size:23px;font-weight:700}.mot{font-size:9.5px;font-weight:600;fill:#7a4a1c!important}
 .portrait .nom{font-size:14.5px}.portrait .nb{font-size:15px}.portrait .mot{font-size:11px}
-.aig{fill:#14171b}.ombre{fill:#1b130a;opacity:.25}.gradu{stroke:#3a4650;stroke-width:1.6}.nuit .gradu{stroke:#d9c39a}#cadrans .bois{fill:#fff;paint-order:stroke;stroke:rgba(38,18,4,.75);stroke-width:5px;stroke-linejoin:round}
+.gradu{stroke:#23303b;fill:none;stroke-linecap:round;opacity:.85}#cadrans .bois{fill:#fffaf0;paint-order:stroke;stroke:rgba(38,18,4,.45);stroke-width:1.6px;stroke-linejoin:round}#cadrans .grave{fill:#331c0b}#cadrans .relief{fill:rgba(255,226,180,.55)}.voile{fill:#1c0f06;opacity:0}.nuit .voile{opacity:.38}
 #ardoise{position:absolute;color:#f3f1e8;font-family:Craie,cursive;line-height:1.12;display:grid;overflow:hidden}
 #ardoise dl{display:grid;align-content:space-evenly}#ardoise dl div{display:flex;justify-content:space-between;align-items:baseline;gap:.6em;border-bottom:1px solid rgba(243,241,232,.2)}#ardoise dt{font-size:1em;font-weight:400;opacity:.88}#ardoise dd{text-align:right;color:#ffe9a6}.astres{display:grid;align-content:space-evenly}.astres svg{display:block;width:100%}.astres text{font:21px Craie,cursive;fill:#ffe9a6}
 #ardoise.paysage{font-size:calc(var(--u)*17.500);grid-template-columns:1fr 1.12fr;gap:calc(var(--u)*22);padding:calc(var(--u)*10) calc(var(--u)*18)}
 #ardoise.tablette{font-size:calc(var(--u)*25);grid-template-rows:auto 1fr;gap:calc(var(--u)*6);padding:calc(var(--u)*18) calc(var(--u)*28)}#ardoise.tablette svg{width:88%;margin:auto}
-#ardoise.portrait{font-size:calc(var(--u)*43);grid-template-rows:auto 1fr;padding:calc(var(--u)*16) calc(var(--u)*34)}#ardoise.portrait svg{width:74%;margin:auto}#ardoise.portrait .astres text{font-size:21px}
+#ardoise.portrait{font-size:calc(var(--u)*41.5);grid-template-rows:auto 1fr;padding:calc(var(--u)*16) calc(var(--u)*34)}#ardoise.portrait svg{width:74%;margin:auto}#ardoise.portrait .astres text{font-size:21px}
 #compas{position:absolute;z-index:3;margin:0;right:max(1rem,2.6vw);top:calc(env(safe-area-inset-top) + 3.9rem);width:clamp(112px,11.8vw,180px);aspect-ratio:1;filter:drop-shadow(0 6px 7px rgba(8,14,24,.5))}
 #compas img{position:absolute;inset:0;width:100%;height:100%}#compas-aig{transition:transform 1.4s cubic-bezier(.3,1.5,.5,1);filter:drop-shadow(1px 2px 1.5px rgba(20,12,2,.5))}.nuit #compas-fond,.nuit #compas-aig{filter:brightness(.78)}
 .humide{font-size:clamp(1.25rem,2vw,1.7rem);font-weight:600;line-height:1.2;margin-top:.35rem}

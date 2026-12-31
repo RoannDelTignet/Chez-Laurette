@@ -1,6 +1,6 @@
 // Emplacement des instruments dans les images du décor (en fraction de l'image).
-const PLACES = /*PLACES*/{"paysage":{"jardin":[[0.1864,0.2811],[0.2638,0.2811]],"maison":[[0.3955,0.2811],[0.4729,0.2811]],"vent":[[0.6045,0.2811],[0.6819,0.2811]],"baro":[[0.8136,0.2811],[0.891,0.2811]],"ardoise":[[0.4132,0.5051],[0.8504,0.8396]],"jour":[[0.1224,0.8537],[0.1607,0.583]],"sem":[[0.217,0.8537],[0.2553,0.583]],"mois":[[0.3116,0.8537],[0.3499,0.583]]},"tablette":{"jardin":[[0.2675,0.2104],[0.3987,0.2104]],"maison":[[0.7325,0.2104],[0.8637,0.2104]],"vent":[[0.2675,0.4385],[0.3987,0.4385]],"baro":[[0.7325,0.4385],[0.8637,0.4385]],"ardoise":[[0.361,0.6126],[0.8694,0.9577]],"jour":[[0.041,0.9644],[0.0931,0.7804]],"sem":[[0.1357,0.9644],[0.1878,0.7804]],"mois":[[0.2304,0.9644],[0.2825,0.7804]]},"portrait":{"jardin":[[0.258,0.2057],[0.4189,0.2057]],"maison":[[0.742,0.2057],[0.9028,0.2057]],"vent":[[0.258,0.369],[0.4189,0.369]],"baro":[[0.742,0.369],[0.9028,0.369]],"ardoise":[[0.0732,0.4847],[0.9268,0.7371]],"jour":[[0.0942,0.9661],[0.1747,0.8504]],"sem":[[0.3345,0.9661],[0.4149,0.8504]],"mois":[[0.5747,0.9661],[0.6551,0.8504]]}};
-const RATIO = { paysage: 0.64, tablette: 1.5, portrait: 2.6 };
+const PLACES = /*PLACES*/{"paysage":{"jardin":[[0.1861,0.317],[0.2641,0.317]],"maison":[[0.397,0.3175],[0.475,0.3175]],"vent":[[0.6073,0.319],[0.6852,0.319]],"baro":[[0.8203,0.32],[0.8983,0.32]],"ardoise":[[0.4094,0.5509],[0.8646,0.8952]],"jour":[[0.1357,0.8783],[0.1744,0.6231]],"sem":[[0.2236,0.8783],[0.2635,0.6231]],"mois":[[0.3182,0.8783],[0.3578,0.6231]],"plaque":[[0.1738,0.544],[0.3043,0.5905]],"etiq":[[[0.1163,0.9041],[0.1837,0.9594]],[[0.2078,0.9041],[0.2746,0.9594]],[[0.3036,0.9041],[0.3711,0.9594]]]},"tablette":{"jardin":[[0.2685,0.213],[0.4272,0.213]],"maison":[[0.7315,0.213],[0.8901,0.213]],"vent":[[0.2685,0.4846],[0.4272,0.4846]],"baro":[[0.7315,0.4846],[0.8901,0.4846]],"ardoise":[[0.4167,0.6457],[0.9611,0.9623]],"jour":[[0.0416,0.9283],[0.0974,0.777]],"sem":[[0.1638,0.9283],[0.2196,0.777]],"mois":[[0.286,0.9283],[0.3419,0.777]],"plaque":[[0.0972,0.6864],[0.2935,0.7173]],"etiq":[[[0.0165,0.9435],[0.1124,0.9764]],[[0.1387,0.9435],[0.2346,0.9764]],[[0.2609,0.9435],[0.3568,0.9764]]]},"portrait":{"jardin":[[0.258,0.2077],[0.418,0.2077]],"maison":[[0.742,0.2077],[0.902,0.2077]],"vent":[[0.258,0.3692],[0.418,0.3692]],"baro":[[0.742,0.3692],[0.902,0.3692]],"ardoise":[[0.0771,0.4785],[0.9229,0.7253]],"jour":[[0.0895,0.9063],[0.1689,0.7823]],"sem":[[0.3375,0.9063],[0.4169,0.7823]],"mois":[[0.5855,0.9063],[0.6649,0.7823]],"plaque":[[0.17,0.7438],[0.47,0.7669]],"etiq":[[[0.0211,0.9244],[0.2151,0.9627]],[[0.2691,0.9244],[0.4631,0.9627]],[[0.5171,0.9244],[0.7111,0.9627]]]}};
+const RATIO = { paysage: 0.6252, tablette: 1.5, portrait: 2.6 };
 const SVGNS = "http://www.w3.org/2000/svg";
 function forme(p, n, a, t) { const e = document.createElementNS(SVGNS, n); for (const k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; p.append(e); return e; }
 const polaire = (r, a) => [r * Math.sin(a * RAD), -r * Math.cos(a * RAD)];
@@ -21,32 +21,40 @@ function cadran(S, [c, bord], k, o) {
   forme(g, "text", { x: 0, y: 55, "text-anchor": "middle", class: "val" }, o.texte);
   if (o.sous) forme(g, "text", { x: 0, y: 69, "text-anchor": "middle", class: "nom" }, o.sous);
   if (o.repere !== undefined && o.repere !== null) { const h = forme(g, "g", { transform: `rotate(${ang(o.repere)})` }); forme(h, "path", { d: "M0 0V-70", stroke: "#a87626", "stroke-width": 2.6 }); forme(h, "circle", { cy: -58, r: 4.5, fill: "none", stroke: "#a87626", "stroke-width": 2.2 }); }
-  if (o.v !== null) for (const [cl, dx, dy] of [["ombre", 2.5, 4], ["aig", 0, 0]]) forme(forme(g, "g", { transform: `translate(${dx} ${dy})` }), "path", { d: "M-1.4-80L1.4-80L4 0L2.6 14L-2.6 14L-4 0Z", class: cl, transform: `rotate(${ang(o.v)})` });
-  forme(g, "circle", { r: 7, fill: "#b98a35", stroke: "#6d4c14", "stroke-width": 1 }); forme(g, "circle", { cx: -2, cy: -2, r: 2.4, fill: "#f4dfa6" });
-}
-function tube(S, [bas, haut], k, o) {
-  const x = bas[0] * 1000, w = (haut[0] - bas[0]) * 1000, y0 = bas[1] * k, y1 = haut[1] * k, h = y0 - y1, e = o.v === null ? 0 : Math.min(1, o.v / o.max) * h * 0.94;
-  if (e > 0.5) {
-    const r = w / 2, ry = w * 0.11; forme(S, "path", { d: `M${x} ${y0 - e}V${y0 - ry}A${r} ${ry} 0 0 0 ${x + w} ${y0 - ry}V${y0 - e}Z`, fill: "url(#eau)" });
-    forme(S, "ellipse", { cx: x + r, cy: y0 - e, rx: r, ry, fill: "#9fd0ea", "fill-opacity": 0.75, stroke: "#e8f6fd", "stroke-width": 1 });
-    forme(S, "path", { d: `M${x + w * 0.2} ${y0 - e + 3}V${y0 - ry - 3}`, stroke: "#fff", "stroke-opacity": 0.45, "stroke-width": w * 0.07, "stroke-linecap": "round" });
+  if (o.v !== null) {
+    const a = ang(o.v), forma = "M-1.3-83Q0-85 1.3-83L4.6-2L4.3 15Q0 17-4.3 15L-4.6-2Z", om = forme(g, "g", { transform: "translate(3.5 5.5)", filter: "url(#flou)", opacity: 0.38 });
+    forme(om, "path", { d: forma, transform: `rotate(${a})`, fill: "#1b130a" }); forme(om, "circle", { r: 9.5, fill: "#1b130a" }); forme(g, "path", { d: forma, class: "aig", transform: `rotate(${a})`, fill: "url(#acier)" });
   }
-  for (let i = 1; i <= 4; i++) { const y = y0 - (h * 0.94 * i) / 5; forme(S, "path", { d: `M${x + w * 0.6} ${y}H${x + w * 0.95}`, class: "gradu" }); }
-  const t = o.taille; forme(S, "text", { x: x + w / 2, y: o.dessus ? y1 - t * 2.1 : y0 + t * 2.75, "text-anchor": "middle", class: "bois", "font-size": t * 1.2, "font-weight": 700 }, o.texte); forme(S, "text", { x: x + w / 2, y: o.dessus ? y1 - t * 0.95 : y0 + t * 3.95, "text-anchor": "middle", class: "bois", "font-size": t }, o.nom);
+  forme(g, "circle", { r: 9, fill: "url(#moyeu)", stroke: "#5b3f10", "stroke-width": 0.8 }); forme(g, "circle", { r: 4.2, fill: "url(#moyeu)", stroke: "#8a6420", "stroke-width": 0.7 });
+  forme(g, "path", { d: "M-84-34A91 91 0 0 1-20-88.5Q-58-66-84-34Z", fill: "url(#reflet)" });      // reflet du verre
+}
+// Éprouvette de la photo, remplie d'une eau photographiée
+function tube(S, [bas, haut], etiq, k, o) {
+  const x = bas[0] * 1000, w = (haut[0] - bas[0]) * 1000, y0 = bas[1] * k, y1 = haut[1] * k, h = y0 - y1, e = o.v === null ? 0 : Math.min(1, o.v / o.max) * h * 0.92, r = w / 2, ry = w * 0.075, z = w / 178, id = "tu" + Math.round(x);
+  if (e > 0.3) {
+    const c = forme(S.querySelector("defs"), "clipPath", { id }); forme(c, "path", { d: `M${x} ${y1}V${y0 - ry * 0.6}A${r} ${ry} 0 0 0 ${x + w} ${y0 - ry * 0.6}V${y1}Z` });
+    const n = y0 - ry - e, g = forme(S, "g", { "clip-path": `url(#${id})` }), c2 = forme(S.querySelector("defs"), "clipPath", { id: id + "b" }); forme(c2, "path", { d: `M${x} ${y0 + 5}V${n + 26 * z}H${x + w}V${y0 + 5}Z` });
+    const im = (src, y, H, a = {}) => forme(g, "image", { href: adresse(src), x, y, width: w, height: H, preserveAspectRatio: "none", ...a });
+    im("images/eau.webp", y0 + ry * 0.4 - 814 * z, 814 * z, { "clip-path": `url(#${id}b)` }); im("images/eau-haut.webp", n - 19 * z, 100 * z); forme(g, "path", { d: `M${x} ${n}A${r} ${ry} 0 0 1 ${x + w} ${n}V${y0 + 5}H${x}Z`, class: "voile" });
+  }
+  for (let i = 1; i <= 4; i++) { const y = y0 - ry - (h * 0.92 * i) / 5; forme(S, "path", { d: `M${x + w * 0.5} ${y}q${w * 0.2} ${w * 0.03} ${w * 0.4} 0`, class: "gradu", "stroke-width": w * 0.035 }); }
+  const xm = ((etiq[0][0] + etiq[1][0]) / 2) * 1000, a = etiq[0][1] * k, H = (etiq[1][1] - etiq[0][1]) * k, L = (etiq[1][0] - etiq[0][0]) * 1000, t = Math.min(H * 0.4, L * 0.215);
+  forme(S, "text", { x: xm, y: a + H * 0.47, "text-anchor": "middle", class: "bois", "font-size": t, "font-weight": 700 }, o.texte); forme(S, "text", { x: xm, y: a + H * 0.83, "text-anchor": "middle", class: "bois", "font-size": t * 0.84, "font-weight": 500 }, o.nom);
 }
 function dessinerInstruments(m, avant, fmt) {
   const S = $("cadrans"), k = 1000 * RATIO[fmt], P = PLACES[fmt]; S.replaceChildren(); S.setAttribute("viewBox", `0 0 1000 ${k}`);
-  const g = forme(forme(S, "defs", {}), "linearGradient", { id: "eau" }); [["0", "#1c5f8f", 0.85], ["0.35", "#5fa9d3", 0.7], ["1", "#174f7a", 0.88]].forEach(([a, c, b]) => forme(g, "stop", { offset: a, "stop-color": c, "stop-opacity": b }));
+  const D = forme(S, "defs", {}), degr = (n, id, a, L) => { const g = forme(D, n, { id, ...a }); L.forEach(([o, c, p = 1]) => forme(g, "stop", { offset: o, "stop-color": c, "stop-opacity": p })); };
+  degr("radialGradient", "moyeu", { cx: 0.36, cy: 0.3, r: 0.8 }, [[0, "#fff0bd"], [0.35, "#d7a845"], [0.75, "#94681c"], [1, "#5a3c0c"]]); degr("linearGradient", "acier", {}, [[0, "#33363a"], [0.45, "#0e1012"], [1, "#26282b"]]); degr("linearGradient", "reflet", { x1: 0, y1: 0, x2: 1, y2: 1 }, [[0, "#fff", 0.5], [0.6, "#eaf3ff", 0.16], [1, "#fff", 0]]);
+  forme(forme(D, "filter", { id: "flou", x: "-60%", y: "-60%", width: "220%", height: "220%" }), "feGaussianBlur", { stdDeviation: 2.4 });
   const petit = fmt === "portrait"; S.setAttribute("class", fmt);
   const deg = (v) => (v === null ? "–" : nb(v) + "°"), hum = (v) => (v === null ? "" : "humidité " + nb(v, 0) + " %");
-  cadran(S, P.jardin, k, { min: -10, max: 40, pas: 10, fin: 2, v: m.text, nom: ["Jardin"], texte: deg(m.text), sous: hum(m.hext), zones: [[-10, 0, "#4d8fbd"], [30, 40, "#dd8330"]] });
-  cadran(S, P.maison, k, { min: 10, max: 30, pas: 5, fin: 1, v: m.tint, nom: ["Maison"], texte: deg(m.tint), sous: hum(m.hint), zones: [[18, 22, "#6f9a4f"]] });
-  cadran(S, P.vent, k, { min: 0, max: 100, pas: 20, fin: 5, v: m.vent, repere: m.rafale, nom: ["Vent"], texte: m.vent === null ? "–" : nb(m.vent, 0), sous: m.rafale === null ? "km/h" : "km/h, rafale " + nb(m.rafale, 0), zones: [[50, 75, "#e0b437"], [75, 100, "#c23a30"]] });
+  cadran(S, P.jardin, k, { min: -10, max: 40, pas: 10, fin: 2, v: m.text, nom: ["Jardin"], texte: deg(m.text), sous: hum(m.hext), zones: [[-10, 0, "#2f8fd0"], [30, 40, "#f0861f"]] });
+  cadran(S, P.maison, k, { min: 10, max: 30, pas: 5, fin: 1, v: m.tint, nom: ["Maison"], texte: deg(m.tint), sous: hum(m.hint), zones: [[18, 22, "#58a63a"]] });
+  cadran(S, P.vent, k, { min: 0, max: 100, pas: 20, fin: 5, v: m.vent, repere: m.rafale, nom: ["Vent"], texte: m.vent === null ? "–" : nb(m.vent, 0), sous: m.rafale === null ? "km/h" : "km/h, rafale " + nb(m.rafale, 0), zones: [[50, 75, "#f2ab18"], [75, 100, "#d02c24"]] });
   const ec = avant === null || m.prel === null ? null : m.prel - avant;
   cadran(S, P.baro, k, { min: 970, max: 1050, pas: 20, fin: 2, v: m.prel, repere: avant, nom: ["Pression"], texte: m.prel === null ? "–" : String(Math.round(m.prel)), sous: "hPa" + (ec === null ? "" : Math.abs(ec) < 1 ? ", stable" : ec > 0 ? ", en hausse" : ", en baisse"), mots: [[983, "Pluie"], [1010, "Variable"], [1037, "Beau"]] });
-  const t = fmt === "paysage" ? 13.5 : fmt === "tablette" ? 17 : 36;
-  for (const [n, v, max, nom] of [["jour", m.pjour, 30, fmt === "tablette" ? "jour" : "aujourd’hui"], ["sem", m.psem, 60, "semaine"], ["mois", m.pmois, 150, "mois"]]) tube(S, P[n], k, { v, max, texte: v === null ? "–" : nb(v) + " mm", nom, taille: t, dessus: fmt !== "paysage" });
-  const xt = ((P.jour[0][0] + P.mois[1][0]) / 2) * 1000, yt = P.jour[1][1] * k - t * (fmt === "paysage" ? 1.5 : 4); forme(S, "text", { x: xt, y: yt, "text-anchor": "middle", class: "bois", "font-size": t * 1.25, "font-weight": 700 }, m.averse > 0 ? `Il tombe ${nb(m.averse)} mm/h` : "Pluie tombée");
+  [["jour", m.pjour, 30, "aujourd’hui"], ["sem", m.psem, 60, "semaine"], ["mois", m.pmois, 150, "mois"]].forEach(([n, v, max, nom], i) => tube(S, P[n], P.etiq[i], k, { v, max, texte: v === null ? "–" : nb(v) + " mm", nom }));
+  const [q0, q1] = P.plaque, hp = (q1[1] - q0[1]) * k, xp = ((q0[0] + q1[0]) / 2) * 1000, dit = m.averse > 0 ? `Il tombe ${nb(m.averse)} mm/h` : "Pluie tombée", tp = Math.min(hp * 0.6, ((q1[0] - q0[0]) * 1000 * 1.72) / dit.length); for (const [d, c] of [[0.05, "relief"], [0, "grave"]]) forme(S, "text", { x: xp, y: q0[1] * k + hp / 2 + tp * (0.34 + d), "text-anchor": "middle", class: c, "font-size": tp, "font-weight": 700 }, dit);
   // buée et gouttes quand l'air est très humide ou qu'il pleut
   const n = m.averse > 0 ? 110 : m.hext > 88 ? 60 : 0;
   for (let i = 0; i < n; i++) {

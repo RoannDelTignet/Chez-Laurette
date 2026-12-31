@@ -3,7 +3,7 @@
 Une page web qui affiche en direct les mesures d'une station météo Ecowitt (WS2910).
 
 - **La maison** : la photo suit la météo du moment (soleil, ciel couvert, pluie, neige, gel, brume, nuit). On y lit la température dehors et dedans, la pluie, le vent, la pression et une phrase qui résume le temps. Un compas en laiton donne la direction d'où vient le vent.
-- **Les instruments** : une terrasse avec quatre cadrans (jardin, maison, vent, pression), trois éprouvettes de pluie et une ardoise avec la course du soleil, la lune et quelques conseils. La lumière du décor suit aussi l'heure et le temps.
+- **Les instruments** : un mur de terrasse en photo avec quatre cadrans (jardin, maison, vent, pression), trois éprouvettes de pluie et une ardoise avec la course du soleil, la lune et quelques conseils. La lumière du décor suit aussi l'heure et le temps.
 - **Les statistiques** : un carnet avec une vue d'ensemble et un onglet par thème (températures, humidité, pluie, vent, pression, soleil), sur 24 heures, un jour, une semaine, un mois, une année ou des dates au choix. L'onglet « Comparer » superpose les mesures de votre choix.
 
 Les mesures sont relues toutes les minutes sur ecowitt.net. Il n'y a ni serveur ni ordinateur à laisser allumé.
