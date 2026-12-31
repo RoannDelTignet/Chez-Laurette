@@ -1,5 +1,5 @@
 const $ = (i) => document.getElementById(i);
-const nb = (v, d = 1) => (v === null || v === undefined ? "–" : v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: false }).replace("-", "−"));
+const nb = (v, d = 1) => (v === null || v === undefined ? "–" : (Math.abs(v) < 0.5 / 10 ** d ? 0 : v).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: false }).replace("-", "−"));
 const heure = (t) => { const d = new Date(t); return d.getHours() + " h " + String(d.getMinutes()).padStart(2, "0"); };
 const VENTS = ["du nord", "du nord-nord-est", "du nord-est", "d’est-nord-est", "d’est", "d’est-sud-est", "du sud-est", "du sud-sud-est", "du sud", "du sud-sud-ouest", "du sud-ouest", "d’ouest-sud-ouest", "d’ouest", "d’ouest-nord-ouest", "du nord-ouest", "du nord-nord-ouest"];
 let cles = lireCles(), M = null, H = null, minuteur = 0, dernierHisto = 0, essai = "Ce matin";
@@ -100,9 +100,10 @@ function dessinerTerrasse(m, A) {
 }
 // --- Fonctionnement ------------------------------------------------------------------------
 function afficher() {
-  const page = ["#instruments", "#statistiques"].includes(location.hash) ? location.hash.slice(1) : "maison", B = document.body.classList;
-  document.body.dataset.page = page; for (const p of ["maison", "instruments", "statistiques"]) { const l = $("l-" + p); if (p === page) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current"); } B.remove("defile");
+  const page = ["#previsions", "#instruments", "#statistiques"].includes(location.hash) ? location.hash.slice(1) : "maison", B = document.body.classList;
+  document.body.dataset.page = page; for (const p of ["maison", "previsions", "instruments", "statistiques"]) { const l = $("l-" + p); if (p === page) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current"); } B.remove("defile");
   if (page === "statistiques" && (M || cles)) afficherStatistiques();
+  if (page === "previsions") afficherPrevisions();
   if (!M) return; const A = ambiance(M); B.toggle("nuit", A.nuit > 0.6);
   if (page === "instruments") { B.toggle("encre", A.nuit < 0.5); dessinerTerrasse(M, A); } else if (page === "statistiques") B.remove("encre"); else { dessinerMaison(M, A); cadrer(); }
 }
@@ -128,7 +129,8 @@ function demarrer() {
 }
 document.querySelectorAll(".s-essai").forEach((s) => { Object.keys(EXEMPLES).forEach((n) => s.append(new Option(n))); s.onchange = () => montrerExemple(s.value); });
 const F = $("f-regl");
-$("b-reglages").onclick = () => { $("err").textContent = ""; if (cles) for (const k of ["app", "api", "mac"]) F.elements[k].value = cles[k]; $("reglages").showModal(); };
+$("b-reglages").onclick = () => { $("err").textContent = ""; if (cles) for (const k of ["app", "api", "mac"]) F.elements[k].value = cles[k]; pvReglages(); $("reglages").showModal(); };
+$("pv-reessayer").onclick = () => afficherPrevisions(true);
 $("b-fermer").onclick = () => $("reglages").close();
 $("b-oublier").onclick = () => { oublierCles(); cles = null; F.reset(); clearTimeout(minuteur); $("reglages").close(); demarrer(); };
 F.onsubmit = async (ev) => {
@@ -141,7 +143,7 @@ F.onsubmit = async (ev) => {
   $("b-relier").disabled = false;
 };
 document.addEventListener("visibilitychange", () => { if (!document.hidden && cles) actualiser(); });
-for (const p of ["instruments", "statistiques"]) $(p).onscroll = () => document.body.classList.toggle("defile", $(p).scrollTop > 24);
+for (const p of ["previsions", "instruments", "statistiques"]) $(p).onscroll = () => document.body.classList.toggle("defile", $(p).scrollTop > 24);
 addEventListener("hashchange", () => { scrollTo(0, 0); $("instruments").scrollTop = $("statistiques").scrollTop = 0; afficher(); });
 let attente = 0; addEventListener("resize", () => { clearTimeout(attente); attente = setTimeout(() => { peindreEtoiles($("etoiles")); afficher(); }, 120); });
 peindreEtoiles($("etoiles")); demarrer(); document.fonts && document.fonts.ready.then(() => document.body.dataset.page === "maison" && cadrer());

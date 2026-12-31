@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://api.ecowitt.net">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://api.ecowitt.net https://api.open-meteo.com https://geocoding-api.open-meteo.com">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#8fa3b3">
@@ -15,12 +15,12 @@
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" href="icone.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <nav>
   <h1><img id="panneau" src="images/panneau.webp" width="1000" height="316" alt=""><span id="nom">Chez Laurette</span></h1>
-  <div id="menu"><a href="#maison" id="l-maison">Maison</a><a href="#instruments" id="l-instruments">Instruments</a><a href="#statistiques" id="l-statistiques">Statistiques</a><button type="button" id="b-reglages" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M10.3 2h3.4l.5 2.6 1.7.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.7 2.6.5v3.4l-2.6.5-.7 1.7 1.5 2.2-2.4 2.4-2.2-1.5-1.7.7-.5 2.6h-3.4l-.5-2.6-1.7-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.7L1.700 14V10.600l2.600-.500.700-1.700L3.500 6.200l2.400-2.400 2.200 1.500 1.700-.700zM12 8.300a3.700 3.700 0 1 0 0 7.400 3.700 3.700 0 0 0 0-7.400z"/></svg></button></div>
+  <div id="menu"><a href="#maison" id="l-maison">Maison</a><a href="#previsions" id="l-previsions">Prévisions</a><a href="#instruments" id="l-instruments">Instruments</a><a href="#statistiques" id="l-statistiques">Statistiques</a><button type="button" id="b-reglages" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M10.3 2h3.4l.5 2.6 1.7.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.7 2.6.5v3.4l-2.6.5-.7 1.7 1.5 2.2-2.4 2.4-2.2-1.5-1.7.7-.5 2.6h-3.4l-.5-2.6-1.7-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.7L1.700 14V10.600l2.600-.500.700-1.700L3.500 6.200l2.400-2.400 2.200 1.500 1.700-.700zM12 8.300a3.700 3.700 0 1 0 0 7.400 3.700 3.700 0 0 0 0-7.400z"/></svg></button></div>
 </nav>
 
 <main id="maison" aria-label="Le temps en ce moment">
@@ -55,6 +55,16 @@
   </div>
 </main>
 
+<main id="previsions" aria-label="Prévisions">
+  <div id="pv-jours"></div>
+  <div class="feuille pv">
+    <i class="vis g"></i><i class="vis d"></i>
+    <header><div><h2>Le temps à venir</h2><i class="rameau" aria-hidden="true"></i></div><p id="pv-phrase" role="status"></p><button type="button" id="pv-reessayer" hidden>Réessayer</button>
+      <div id="pv-duree" role="radiogroup" aria-label="Durée"><label class="puce"><input type="radio" name="pvduree" value="24"><span>24 h</span></label><label class="puce"><input type="radio" name="pvduree" value="48"><span>48 h</span></label></div></header>
+    <div id="pv-heures"></div>
+    <footer><span class="lg"><i style="--c:#c2331f"></i>température</span><span class="lg"><i style="--c:#1f5fb4"></i>pluie</span><span class="lg"><i style="--c:#00705f"></i>vent moyen, km/h</span><span id="pv-lieu"></span><a href="https://open-meteo.com/" target="_blank" rel="noopener">Météo-France via Open-Meteo</a><a href="https://vigilance.meteofrance.fr" target="_blank" rel="noopener">Vigilance Météo-France</a></footer>
+  </div>
+</main>
 <main id="statistiques" aria-label="Statistiques">
   <div class="feuille">
     <form id="f-stat">
@@ -83,12 +93,20 @@
     <p id="err" role="alert"></p>
     <div class="actions"><button class="fort" id="b-relier">Relier la station</button><button type="button" id="b-fermer">Fermer</button><button type="button" id="b-oublier" hidden>Oublier les clés</button></div>
   </form>
+  <form id="f-lieu" novalidate>
+    <h2>Commune des prévisions</h2>
+    <p>Elle reste sur cet appareil. Sa position approximative est envoyée à Open-Meteo pour lire les prévisions.</p>
+    <label>Nom ou code postal <input name="commune" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>
+    <p id="lieu-dit" role="status"></p><div id="lieux"></div>
+    <div class="actions"><button>Chercher</button></div>
+  </form>
 </dialog>
-<script src="config.js?v=14"></script>
-<script src="donnees.js?v=14"></script>
-<script src="ciel.js?v=14"></script>
-<script src="instruments.js?v=14"></script>
-<script src="statistiques.js?v=14"></script>
-<script src="app.js?v=14"></script>
+<script src="config.js?v=15"></script>
+<script src="donnees.js?v=15"></script>
+<script src="ciel.js?v=15"></script>
+<script src="instruments.js?v=15"></script>
+<script src="statistiques.js?v=15"></script>
+<script src="previsions.js?v=15"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
