@@ -82,19 +82,23 @@ function afficherPrevisions(force) {
     if (!PREV) { E.textContent = pvErreur || "Lecture des prévisions…"; J.replaceChildren(); $("pv-heures").replaceChildren(); $("pv-lieu").textContent = LIEU.nom; pvVu = ""; return; }
     $("pv-lieu").textContent = `${LIEU.nom}, prévisions lues à ${heure(PREV.maj)}${pvErreur ? " (pas de mise à jour depuis)" : ""}`;
     const vu = [PREV.maj, Math.floor(Date.now() / 36e5), $("pv-heures").clientWidth, PREV.cle].join(); if (vu === pvVu) return; pvVu = vu;
-    E.textContent = pvPhrase(PREV); pvFenetres({ j: PREV.j.filter((d) => d.t + 12 * 36e5 > Date.now()) }); pvHeures(PREV);
+    E.textContent = pvPhrase(PREV).replace(/(\d) (h|km|mm)/g, "$1\u00a0$2"); pvFenetres({ j: PREV.j.filter((d) => d.t + 12 * 36e5 > Date.now()) }); pvHeures(PREV);
   };
   if (force === "taille") { montrer(); return; } const p = pvLire(force === true); montrer(); p.then(() => { if (document.body.dataset.page === "previsions") montrer(); });
 }
 // --- Choix de la commune, dans les Réglages -----------------------------------------------------
 function pvReglages() {
   const F = $("f-lieu"), R = $("lieux"), D = (t, g) => { const o = $("lieu-dit"); o.textContent = t; o.classList.toggle("grave", !!g); }, dire = () => D(LIEU.defaut ? "Commune utilisée : Nantes (par défaut)." : `Commune utilisée : ${LIEU.nom}.`); dire(); R.replaceChildren(); F.elements.commune.value = "";
+  const choisir = (l) => { LIEU = l; try { localStorage.setItem("chez-laurette-lieu", JSON.stringify(LIEU)); } catch (e) { /* tant pis */ } pvPlacer(); pvErreur = ""; pvEnCours = null; R.replaceChildren(); F.elements.commune.value = ""; dire(); afficher(); };
   F.onsubmit = async (e) => {
-    e.preventDefault(); const v = F.elements.commune.value.trim(); if (v.length < 2) { D("Écrivez le nom de votre commune ou son code postal.", 1); return; } D("Recherche…"); R.replaceChildren();
+    e.preventDefault(); const v = F.elements.commune.value.trim(); if (v.length < 2) { D("Écrivez le nom de votre commune ou son code postal.", 1); return; }
+    // coordonnées collées telles quelles : arrondies au centième de degré (environ 1 km), la maille du modèle est plus large
+    const c = v.match(/^\(?\s*(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)\s*\)?$/); if (c && Math.abs(c[1]) <= 90 && Math.abs(c[2]) <= 180) { choisir({ nom: "Chez Laurette", lat: +(+c[1]).toFixed(2), lon: +(+c[2]).toFixed(2) }); return; }
+    D("Recherche…"); R.replaceChildren();
     try {
       const d = await pvJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=20&language=fr&format=json`), L = (d.results || []).filter((x) => /^(PPL|ADM)/.test(x.feature_code || "PPL")).sort((a, b) => (b.country_code === "FR") - (a.country_code === "FR")), vus = new Set();
       for (const x of L) { const n = x.name + (x.admin2 || x.country ? ` (${x.country_code === "FR" ? x.admin2 || x.admin1 : x.country})` : ""); if (vus.has(n) || vus.size > 5) continue; vus.add(n); const b = document.createElement("button"); b.type = "button"; b.textContent = n;
-        b.onclick = () => { LIEU = { nom: x.name, lat: +x.latitude.toFixed(2), lon: +x.longitude.toFixed(2) }; try { localStorage.setItem("chez-laurette-lieu", JSON.stringify(LIEU)); } catch (e2) { /* tant pis */ } pvPlacer(); pvErreur = ""; pvEnCours = null; R.replaceChildren(); F.elements.commune.value = ""; dire(); afficher(); }; R.append(b); }
+        b.onclick = () => choisir({ nom: x.name, lat: +x.latitude.toFixed(2), lon: +x.longitude.toFixed(2) }); R.append(b); }
       D(vus.size ? "Choisissez votre commune :" : "Aucune commune trouvée. Vérifiez l’orthographe, ou essayez le code postal.", !vus.size);
     } catch (x) { D(x.message, 1); }
   };
