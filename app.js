@@ -67,7 +67,9 @@ function dessinerMaison(m, A) {
   B.style.setProperty("--a", Math.min(7, 0.5 + v * 0.14) + "deg"); B.style.setProperty("--d", Math.max(0.9, 5 - v * 0.085) + "s");
   B.style.filter = `${A.mois > 7 ? "hue-rotate(-" + (A.mois - 7) * 16 + "deg) " : ""}brightness(${(0.72 + 0.28 * A.soleil) * (1 - A.nuit * 0.84)}) saturate(${0.75 + 0.25 * A.soleil})`;
   $("brume").style.opacity = m.hext >= 97 && v < 6 ? 0.75 - A.nuit * 0.45 : m.averse > 4 ? 0.3 - A.nuit * 0.2 : 0;
-  tomber($("averse"), m, 1);
+  const T = ".temp,.humide,.phrase,#conseil,.mots .etat,.essai,.s-essai";
+  tomber($("averse"), m, 1, { textes: T, efface: 0.6 });
+  tomber($("averse-devant"), m, 0.4, { textes: T + ",.plaques dt,.plaques dd,nav a,nav button", efface: 0.93, bords: ".plaques>div" });
   // textes
   $("t-ext").textContent = nb(m.text) + "°"; $("t-hum").textContent = m.hext === null ? "" : "Humidité " + nb(m.hext, 0) + " %";
   $("compas").hidden = m.dir === null; $("compas-aig").style.transform = `rotate(${m.dir || 0}deg)`; $("compas").setAttribute("aria-label", m.dir === null ? "" : "Le vent vient " + VENTS[Math.round(m.dir / 22.5) % 16]); $("phrase").textContent = phrase(m, A.c); $("conseil").textContent = conseil(m);

@@ -69,23 +69,50 @@ function peindreLune(cv, p) {
   x.putImageData(im, 0, 0);
 }
 
-// Pluie ou neige, une boucle par toile
+// Pluie ou neige, une boucle par toile.
+// o.textes : éléments à garder lisibles (les gouttes s'effacent dessus) ; o.efface : force de l'effacement ; o.bords : éléments où les gouttes éclaboussent
 const boucles = new Map();
-function tomber(cv, m, densite) {
-  cancelAnimationFrame(boucles.get(cv)); const x = cv.getContext("2d"), W = (cv.width = cv.clientWidth), H = (cv.height = cv.clientHeight);
-  if (!(m.averse > 0) || !W) return;
-  const neige = m.text !== null && m.text <= 1, n = Math.min(700, (140 + m.averse * 45) * densite * Math.max(0.5, (W * H) / 9e5));
+function tomber(cv, m, densite, o = {}) {
+  const tour = (boucles.get(cv) || 0) + 1; boucles.set(cv, tour);
+  const W = cv.clientWidth, H = cv.clientHeight, e = Math.min(2, devicePixelRatio || 1), x = cv.getContext("2d");
+  cv.width = W * e; cv.height = H * e; if (!(m.averse > 0) || !W) return;
+  const neige = m.text !== null && m.text <= 1, n = Math.round(Math.min(900, (150 + Math.min(m.averse, 14) * 45) * densite * Math.max(0.45, (W * H) / 9e5)));
   const dx = (Math.sin((m.dir === null ? 270 : m.dir) * RAD) > 0 ? -1 : 1) * Math.min(9, (m.vent || 0) * 0.16);
-  const G = Array.from({ length: n }, () => [Math.random() * W, Math.random() * H, 0.35 + Math.random() ** 2 * 0.95]);
-  const pas = () => {
-    x.clearRect(0, 0, W, H);
+  const G = Array.from({ length: n }, () => [Math.random() * (W + 400) - 200, Math.random() * H, 0.35 + Math.random() ** 2 * 0.95]), E = [];
+  const masque = document.createElement("canvas"); let bords = [], vuMasque = -1e9, avant = 0;
+  const mesurer = () => {
+    const c = cv.getBoundingClientRect(), y = masque.getContext("2d"); masque.width = W / 2; masque.height = H / 2; y.scale(0.5, 0.5);
+    for (const t of document.querySelectorAll(o.textes)) {
+      const p = document.createRange(); p.selectNodeContents(t); const r = t.tagName === "SELECT" ? t.getBoundingClientRect() : p.getBoundingClientRect(); if (!r.width) continue;
+      for (let k = 0; k < 6; k++) { const b = 10 - k * 2; y.globalAlpha = 0.35; y.beginPath(); y.rect(r.left - c.left - b, r.top - c.top - b * 0.6, r.width + 2 * b, r.height + b * 1.2); y.fill(); }
+    }
+    bords = o.bords ? [...document.querySelectorAll(o.bords)].map((t) => { const r = t.getBoundingClientRect(); return [r.left - c.left, r.right - c.left, r.top - c.top]; }) : [];
+  };
+  const pas = (t) => {
+    if (boucles.get(cv) !== tour || !cv.clientWidth) return;   // remplacée, ou page quittée
+    const v = avant ? Math.min(3, (t - avant) / 16.7) : 1; avant = t;
+    if (o.textes && t - vuMasque > 1000) { mesurer(); vuMasque = t; }
+    x.setTransform(e, 0, 0, e, 0, 0); x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, W, H); x.lineCap = "round";
     for (const g of G) {
       const k = g[2];
-      if (neige) { x.fillStyle = `rgba(255,255,255,${0.35 + k * 0.5})`; x.beginPath(); x.arc(g[0], g[1], 1 + k * 2.6, 0, 7); x.fill(); g[0] += dx * k * 0.5 + Math.sin(g[1] / 38 + k * 9) * 0.6; g[1] += 1.3 * k + 0.4; }
-      else { x.strokeStyle = `rgba(226,236,244,${0.14 + k * 0.32})`; x.lineWidth = 0.6 + k * 0.9; x.beginPath(); x.moveTo(g[0], g[1]); x.lineTo(g[0] + dx * k * 1.3, g[1] + 34 * k); x.stroke(); g[0] += dx * k; g[1] += 26 * k; }
-      if (g[1] > H) { g[1] = -30; g[0] = Math.random() * (W + 200) - 100; }
+      if (neige) { x.fillStyle = `rgba(255,255,255,${0.35 + k * 0.5})`; x.beginPath(); x.arc(g[0], g[1], 1 + k * 2.6, 0, 7); x.fill(); g[0] += (dx * k * 0.5 + Math.sin(g[1] / 38 + k * 9) * 0.6) * v; g[1] += (1.3 * k + 0.4) * v; }
+      else {
+        const a = g[0] + dx * k * 1.3, b = g[1] + 34 * k; x.lineWidth = 0.6 + k * 0.9;
+        x.strokeStyle = `rgba(58,78,104,${0.05 + k * 0.2})`; x.beginPath(); x.moveTo(g[0] + 1, g[1]); x.lineTo(a + 1, b); x.stroke();      // liseré sombre : visible aussi sur le crépi clair
+        x.strokeStyle = `rgba(232,241,248,${0.16 + k * 0.36})`; x.beginPath(); x.moveTo(g[0], g[1]); x.lineTo(a, b); x.stroke();
+        const y0 = g[1]; g[0] += dx * k * v; g[1] += 26 * k * v;
+        for (const r of bords) if (g[0] > r[0] && g[0] < r[1] && y0 < r[2] && g[1] >= r[2]) { if (E.length < 90) E.push([g[0], r[2] + 1 + Math.random() * 3, 0, k]); if (Math.random() < 0.6) g[1] = H + 1; }
+      }
+      if (g[1] > H) { g[1] = -40 * Math.random() - 30; g[0] = Math.random() * (W + 400) - 200; }
     }
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) boucles.set(cv, requestAnimationFrame(pas));
+    if (o.textes) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "destination-out"; x.globalAlpha = o.efface; x.drawImage(masque, 0, 0, cv.width, cv.height); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.setTransform(e, 0, 0, e, 0, 0); }
+    for (let i = E.length; i--;) {                            // éclaboussures sur le bord des cadres
+      const q = E[i]; q[2] += 0.075 * v; if (q[2] >= 1) { E.splice(i, 1); continue; }
+      const r = (2 + 5 * q[2]) * (0.6 + q[3] * 0.6); x.strokeStyle = x.fillStyle = `rgba(236,244,250,${(1 - q[2]) * 0.75})`; x.lineWidth = 0.9;
+      x.beginPath(); x.ellipse(q[0], q[1], r, r * 0.3, 0, 0, 7); x.stroke();
+      for (const c of [-1, 1]) { x.beginPath(); x.arc(q[0] + c * r * 0.9, q[1] - Math.sin(q[2] * Math.PI) * 6 * q[3], 0.9, 0, 7); x.fill(); }
+    }
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(pas);
   };
-  pas();
+  requestAnimationFrame(pas);
 }

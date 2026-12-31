@@ -19,7 +19,7 @@ nav a,nav button{display:inline-flex;align-items:center;min-height:44px;padding:
 :root{--pan:clamp(200px,23vw,330px)}
 nav h1{transition:opacity .2s}.defile nav h1{opacity:0}
 main{position:absolute;inset:0;overflow:hidden}#instruments,#statistiques{display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#2b2119}[data-page=instruments] #instruments,[data-page=statistiques] #statistiques{display:block}[data-page=instruments] #maison,[data-page=statistiques] #maison{display:none}
-.ciel,.ciel canvas,#brume,#averse{position:absolute;inset:0;pointer-events:none}
+.ciel,.ciel canvas,#brume,#averse,#averse-devant{position:absolute;inset:0;pointer-events:none}#averse,#averse-devant{width:100%;height:100%}#averse-devant{z-index:4}
 #etoiles{transition:opacity 1s}
 #nuages{width:300%;height:72%;animation:passer 400s linear infinite}@keyframes passer{to{transform:translateX(-50%)}}
 #soleil{position:absolute;width:560px;height:560px;margin:-280px;border-radius:50%;background:radial-gradient(circle,#fff 0 5%,#fff6d2 8%,rgba(255,238,178,.55) 13%,rgba(255,232,170,.2) 32%,transparent 68%)}
