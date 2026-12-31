@@ -127,11 +127,11 @@ function stPanneau(dest, u, champs, S, p, pas, Ht, titre = true) {
   const Y = (v) => y1 - ((v - lo) / (hi - lo)) * (y1 - y0), sv = forme(sec, "svg", { viewBox: `0 0 ${W} ${Ht}`, tabindex: 0, role: "img", "aria-label": PANNEAUX[u] + ". Valeurs dans les chiffres clés." });
   // fond : nuits ombrées sur les périodes courtes, dégradés sous les courbes
   const id = "dg" + stTraces.length + u.length, df = forme(sv, "defs", {}); for (const c of champs) { const gr = forme(df, "linearGradient", { id: id + c, x1: 0, y1: 0, x2: 0, y2: 1 }); forme(gr, "stop", { offset: 0, "stop-color": COURBES[c].c, "stop-opacity": pluie ? 1 : champs.length > 1 ? 0.16 : 0.3 }); forme(gr, "stop", { offset: 1, "stop-color": pluie ? "#6fb0e6" : COURBES[c].c, "stop-opacity": pluie ? 1 : 0.02 }); }
-  forme(sv, "rect", { x: g, y: y0, width: W - g - dr, height: y1 - y0, fill: "#fff", rx: 6 });
-  if (p.b - p.a <= 8 * JOUR) for (const [a, b] of stNuits(p)) forme(sv, "rect", { x: X(a), y: y0, width: Math.max(0, X(b) - X(a)), height: y1 - y0, fill: "#33558f", "fill-opacity": 0.09 });
-  for (let v = lo; v <= hi + s / 9; v += s) { forme(sv, "path", { d: `M${g} ${Y(v)}H${W - dr}`, stroke: "#c9d3df", "stroke-width": 1 }); forme(sv, "text", { x: g - 7, y: Y(v) + 4.5, "text-anchor": "end" }, nb(v, s < 1 ? 1 : 0)); }
+  forme(sv, "rect", { x: g, y: y0, width: W - g - dr, height: y1 - y0, fill: "#fff8ea", "fill-opacity": 0.5, rx: 6 });
+  if (p.b - p.a <= 8 * JOUR) for (const [a, b] of stNuits(p)) forme(sv, "rect", { x: X(a), y: y0, width: Math.max(0, X(b) - X(a)), height: y1 - y0, fill: "#2b3f6b", "fill-opacity": 0.13 });
+  for (let v = lo; v <= hi + s / 9; v += s) { forme(sv, "path", { d: `M${g} ${Y(v)}H${W - dr}`, stroke: "#a98a60", "stroke-opacity": 0.55, "stroke-width": 1 }); forme(sv, "text", { x: g - 7, y: Y(v) + 4.5, "text-anchor": "end" }, nb(v, s < 1 ? 1 : 0)); }
   if (lo < 0 && hi > 0) forme(sv, "path", { d: `M${g} ${Y(0)}H${W - dr}`, stroke: "#22303f", "stroke-width": 1.2 });
-  for (const [t, x] of stGrad(p, W)) { if (X(t) > g + 1) forme(sv, "path", { d: `M${X(t)} ${y1}v5`, stroke: "#9aa8b8" }); if (X(t) > g + 14 && X(t) < W - 20) forme(sv, "text", { x: X(t), y: Ht - 8, "text-anchor": "middle" }, x); }
+  for (const [t, x] of stGrad(p, W)) { if (X(t) > g + 1) forme(sv, "path", { d: `M${X(t)} ${y1}v5`, stroke: "#7a5a34" }); if (X(t) > g + 14 && X(t) < W - 20) forme(sv, "text", { x: X(t), y: Ht - 8, "text-anchor": "middle" }, x); }
   const T = { sv, X, Y, y0, y1, W, u, champs, S, pluie };
   if (pluie) for (const [t, v] of pluie.barres) { if (!v) continue; const g0 = Math.max(g, X(t)) + 1, d0 = Math.min(W - dr, X(pluie.suiv(t))) - 1, l = Math.min(30, Math.max(1.5, d0 - g0)), a = (g0 + d0 - l) / 2, y = Y(v), r = Math.min(4, l / 2, y1 - y); forme(sv, "path", { d: `M${a} ${y1}V${y + r}Q${a} ${y} ${a + r} ${y}H${a + l - r}Q${a + l} ${y} ${a + l} ${y + r}V${y1}Z`, fill: `url(#${id}pluie)` }); }
   else for (const c of champs) {
@@ -176,8 +176,8 @@ function stSecteurs(dir, vent) {
 function stRose(sec, dir, vent) {
   if (!dir.length) { const q = document.createElement("p"); q.textContent = "Pas de mesures pour cette période."; sec.append(q); return; }
   const { N, calme } = stSecteurs(dir, vent), mx = Math.max(10, Math.ceil(Math.max(...N) / 5) * 5), sv = forme(sec, "svg", { viewBox: "-190 -170 380 340", role: "img", "aria-label": "Rose des vents : part du temps par direction", style: "max-width:27rem;margin-inline:auto;cursor:default" }), P = (r, a) => [r * Math.sin(a * RAD), -r * Math.cos(a * RAD)];
-  for (let i = 1; i <= 4; i++) forme(sv, "circle", { r: 33 * i, fill: "none", stroke: "#b9c6d6", "stroke-width": i === 4 ? 1.6 : 0.8 });
-  for (let i = 0; i < 16; i++) { const q = P(132, i * 22.5); forme(sv, "path", { d: `M0 0L${q}`, stroke: "#cdd7e2", "stroke-width": i % 4 ? 0.5 : 1 }); }
+  for (let i = 1; i <= 4; i++) forme(sv, "circle", { r: 33 * i, fill: "none", stroke: "#9a7a50", "stroke-width": i === 4 ? 1.6 : 0.8 });
+  for (let i = 0; i < 16; i++) { const q = P(132, i * 22.5); forme(sv, "path", { d: `M0 0L${q}`, stroke: "#b59a72", "stroke-width": i % 4 ? 0.5 : 1 }); }
   N.forEach((v, i) => { if (!v) return; const r = (132 * v) / mx, a = P(r, i * 22.5 - 9.5), b = P(r, i * 22.5 + 9.5), s = forme(sv, "path", { d: `M0 0L${a}A${r} ${r} 0 0 1 ${b}Z`, fill: COURBES.dir.c, stroke: "#fff", "stroke-width": 2 }); forme(s, "title", {}, `Vent ${VENTS[i]} : ${nb(v, 0)} % du temps`); });
   [["N", 0], ["NE", 45], ["E", 90], ["SE", 135], ["S", 180], ["SO", 225], ["O", 270], ["NO", 315]].forEach(([t, a]) => { const q = P(150, a); forme(sv, "text", { x: q[0], y: q[1] + 5, "text-anchor": "middle", style: t.length < 2 ? "font-weight:700;font-size:17px;fill:#22303f" : "" }, t); });
   forme(sv, "text", { x: 58, y: -128 }, mx + " %"); const p = document.createElement("p"); p.style.textAlign = "center"; p.textContent = `Le plus souvent ${VENTS[N.indexOf(Math.max(...N))]}, ${nb(Math.max(...N), 0)} % du temps.` + (calme >= 0.5 ? ` Sans vent : ${nb(calme, 0)} %.` : ""); sec.append(p);
@@ -206,7 +206,7 @@ function stFiche(dest, c, S, p, bascule) {
 // Courbe en pied de carte
 function stMini(dest, champs, S, p, large) {
   const W = large ? 620 : 300, H = 84, c = champs[0], sv = forme(dest, "svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", "aria-hidden": "true", class: "mini" }), X = (t) => ((t - p.a) / (p.b - p.a)) * W, id = "mi" + c;
-  const gr = forme(forme(sv, "defs", {}), "linearGradient", { id, x1: 0, y1: 0, x2: 0, y2: 1 }); forme(gr, "stop", { offset: 0, "stop-color": COURBES[c].c, "stop-opacity": c === "pluie" ? 0.95 : 0.38 }); forme(gr, "stop", { offset: 1, "stop-color": c === "pluie" ? "#6fb0e6" : COURBES[c].c, "stop-opacity": c === "pluie" ? 0.95 : 0.06 });
+  const gr = forme(forme(sv, "defs", {}), "linearGradient", { id, x1: 0, y1: 0, x2: 0, y2: 1 }); forme(gr, "stop", { offset: 0, "stop-color": COURBES[c].c, "stop-opacity": c === "pluie" ? 0.95 : 0.46 }); forme(gr, "stop", { offset: 1, "stop-color": c === "pluie" ? "#6fb0e6" : COURBES[c].c, "stop-opacity": c === "pluie" ? 0.95 : 0.2 });
   if (c === "pluie") { const { barres, suiv } = stPluie(S.pluie, p), mx = Math.max(1, ...barres.map((b) => b[1])); for (const [t, v] of barres) if (v) forme(sv, "rect", { x: X(Math.max(t, p.a)) + 1.5, y: H - (v / mx) * (H - 8), width: Math.max(1, X(suiv(t)) - X(t) - 3), height: (v / mx) * (H - 8) + 6, rx: 3, fill: `url(#${id})` }); return; }
   const q = S[c]; if (q.length < 2) return; const v = q.map((x) => x[1]); let lo = COURBES[c].zero ? 0 : v.reduce((a, b) => Math.min(a, b)), hi = v.reduce((a, b) => Math.max(a, b)); if (hi - lo < 2) { hi += 1; lo -= lo ? 1 : 0; }
   const d = q.map((x, i) => (i ? "L" : "M") + X(x[0]).toFixed(1) + " " + (H - 14 - ((x[1] - lo) / (hi - lo)) * (H - 22)).toFixed(1)).join("");

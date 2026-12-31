@@ -101,7 +101,7 @@ function dessinerTerrasse(m, A) {
 // --- Fonctionnement ------------------------------------------------------------------------
 function afficher() {
   const page = ["#instruments", "#statistiques"].includes(location.hash) ? location.hash.slice(1) : "maison", B = document.body.classList;
-  document.body.dataset.page = page; B.remove("defile");
+  document.body.dataset.page = page; for (const p of ["maison", "instruments", "statistiques"]) { const l = $("l-" + p); if (p === page) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current"); } B.remove("defile");
   if (page === "statistiques" && (M || cles)) afficherStatistiques();
   if (!M) return; const A = ambiance(M); B.toggle("nuit", A.nuit > 0.6);
   if (page === "instruments") { B.toggle("encre", A.nuit < 0.5); dessinerTerrasse(M, A); } else if (page === "statistiques") B.remove("encre"); else { dessinerMaison(M, A); cadrer(); }
