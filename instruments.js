@@ -1,5 +1,5 @@
 // Emplacement des instruments dans les images du décor (en fraction de l'image).
-const PLACES = /*PLACES*/{"paysage":{"jardin":[[0.1861,0.317],[0.2641,0.317]],"maison":[[0.397,0.3175],[0.475,0.3175]],"vent":[[0.6073,0.319],[0.6852,0.319]],"baro":[[0.8203,0.32],[0.8983,0.32]],"ardoise":[[0.4094,0.5509],[0.8646,0.8952]],"jour":[[0.1357,0.8783],[0.1744,0.6231]],"sem":[[0.2236,0.8783],[0.2635,0.6231]],"mois":[[0.3182,0.8783],[0.3578,0.6231]],"plaque":[[0.1738,0.544],[0.3043,0.5905]],"etiq":[[[0.1163,0.9041],[0.1837,0.9594]],[[0.2078,0.9041],[0.2746,0.9594]],[[0.3036,0.9041],[0.3711,0.9594]]]},"tablette":{"jardin":[[0.2685,0.213],[0.4272,0.213]],"maison":[[0.7315,0.213],[0.8901,0.213]],"vent":[[0.2685,0.4846],[0.4272,0.4846]],"baro":[[0.7315,0.4846],[0.8901,0.4846]],"ardoise":[[0.4167,0.6457],[0.9611,0.9623]],"jour":[[0.0416,0.9283],[0.0974,0.777]],"sem":[[0.1638,0.9283],[0.2196,0.777]],"mois":[[0.286,0.9283],[0.3419,0.777]],"plaque":[[0.0972,0.6864],[0.2935,0.7173]],"etiq":[[[0.0165,0.9435],[0.1124,0.9764]],[[0.1387,0.9435],[0.2346,0.9764]],[[0.2609,0.9435],[0.3568,0.9764]]]},"portrait":{"jardin":[[0.258,0.2077],[0.418,0.2077]],"maison":[[0.742,0.2077],[0.902,0.2077]],"vent":[[0.258,0.3692],[0.418,0.3692]],"baro":[[0.742,0.3692],[0.902,0.3692]],"ardoise":[[0.0771,0.4785],[0.9229,0.7253]],"jour":[[0.0895,0.9063],[0.1689,0.7823]],"sem":[[0.3375,0.9063],[0.4169,0.7823]],"mois":[[0.5855,0.9063],[0.6649,0.7823]],"plaque":[[0.17,0.7438],[0.47,0.7669]],"etiq":[[[0.0211,0.9244],[0.2151,0.9627]],[[0.2691,0.9244],[0.4631,0.9627]],[[0.5171,0.9244],[0.7111,0.9627]]]}};
+const PLACES = /*PLACES*/{"paysage":{"jardin":[[0.1861,0.317],[0.2641,0.317]],"maison":[[0.397,0.3175],[0.475,0.3175]],"vent":[[0.6073,0.319],[0.6852,0.319]],"baro":[[0.8203,0.32],[0.8983,0.32]],"ardoise":[[0.4094,0.5509],[0.8646,0.8952]],"jour":[[0.1357,0.8783],[0.1744,0.6231]],"sem":[[0.2236,0.8783],[0.2635,0.6231]],"mois":[[0.3182,0.8783],[0.3578,0.6231]],"plaque":[[0.1738,0.5203],[0.3043,0.5668]],"etiq":[[[0.1163,0.9041],[0.1837,0.9594]],[[0.2078,0.9041],[0.2746,0.9594]],[[0.3036,0.9041],[0.3711,0.9594]]],"flamme":[[0.0383426097711812,0.771513353115727],[0.06307977736549165,0.8269040553907022]]},"tablette":{"jardin":[[0.2685,0.213],[0.4272,0.213]],"maison":[[0.7315,0.213],[0.8901,0.213]],"vent":[[0.2685,0.4846],[0.4272,0.4846]],"baro":[[0.7315,0.4846],[0.8901,0.4846]],"ardoise":[[0.4167,0.6457],[0.9611,0.9623]],"jour":[[0.0416,0.9283],[0.0974,0.777]],"sem":[[0.1638,0.9283],[0.2196,0.777]],"mois":[[0.286,0.9283],[0.3419,0.777]],"plaque":[[0.0972,0.6716],[0.2935,0.7025]],"etiq":[[[0.0165,0.9435],[0.1124,0.9764]],[[0.1387,0.9435],[0.2346,0.9764]],[[0.2609,0.9435],[0.3568,0.9764]]]},"portrait":{"jardin":[[0.258,0.2077],[0.418,0.2077]],"maison":[[0.742,0.2077],[0.902,0.2077]],"vent":[[0.258,0.3692],[0.418,0.3692]],"baro":[[0.742,0.3692],[0.902,0.3692]],"ardoise":[[0.0771,0.4727],[0.9229,0.7196]],"jour":[[0.0895,0.9063],[0.1689,0.7823]],"sem":[[0.3375,0.9063],[0.4169,0.7823]],"mois":[[0.5855,0.9063],[0.6649,0.7823]],"plaque":[[0.17,0.7369],[0.47,0.76]],"etiq":[[[0.0211,0.9244],[0.2151,0.9627]],[[0.2691,0.9244],[0.4631,0.9627]],[[0.5171,0.9244],[0.7111,0.9627]]],"flamme":[[0.8651599999999999,0.8896000000000001],[0.9123600000000001,0.9150153846153846]]}};
 const RATIO = { paysage: 0.6252, tablette: 1.5, portrait: 2.6 };
 const SVGNS = "http://www.w3.org/2000/svg";
 function forme(p, n, a, t) { const e = document.createElementNS(SVGNS, n); for (const k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; p.append(e); return e; }
@@ -28,6 +28,13 @@ function cadran(S, [c, bord], k, o) {
   forme(g, "circle", { r: 9, fill: "url(#moyeu)", stroke: "#5b3f10", "stroke-width": 0.8 }); forme(g, "circle", { r: 4.2, fill: "url(#moyeu)", stroke: "#8a6420", "stroke-width": 0.7 });
   forme(g, "path", { d: "M-84-34A91 91 0 0 1-20-88.5Q-58-66-84-34Z", fill: "url(#reflet)" });      // reflet du verre
 }
+// Texte creusé dans le bois : ombre en haut des lettres, fond de gravure, arête éclairée en bas
+const GRAVURE = { fond: "#1d0d04", creux: "#f3e4c4", arete: "rgba(255,214,160,.38)" };
+function graver(S, x, y, t, gras, texte, id) {
+  const d = t * 0.055, a = { x, "text-anchor": "middle", "font-size": t, "font-weight": gras, class: "taille" }, c = forme(S.querySelector("defs"), "clipPath", { id }); forme(c, "text", { ...a, y }, texte);
+  forme(S, "text", { ...a, x: x + d * 0.5, y: y + d, style: `fill:${GRAVURE.arete}` }, texte); forme(S, "text", { ...a, y, style: `fill:${GRAVURE.fond}` }, texte);
+  forme(forme(S, "g", { "clip-path": `url(#${id})` }), "text", { ...a, x: x + d * 0.7, y: y + d * 1.15, style: `fill:${GRAVURE.creux}` }, texte);
+}
 // Éprouvette de la photo, remplie d'une eau photographiée
 function tube(S, [bas, haut], etiq, k, o) {
   const x = bas[0] * 1000, w = (haut[0] - bas[0]) * 1000, y0 = bas[1] * k, y1 = haut[1] * k, h = y0 - y1, e = o.v === null ? 0 : Math.min(1, o.v / o.max) * h * 0.92, r = w / 2, ry = w * 0.075, z = w / 178, id = "tu" + Math.round(x);
@@ -38,8 +45,8 @@ function tube(S, [bas, haut], etiq, k, o) {
     im("images/eau.webp", y0 + ry * 0.4 - 814 * z, 814 * z, { "clip-path": `url(#${id}b)` }); im("images/eau-haut.webp", n - 19 * z, 100 * z); forme(g, "path", { d: `M${x} ${n}A${r} ${ry} 0 0 1 ${x + w} ${n}V${y0 + 5}H${x}Z`, class: "voile" });
   }
   for (let i = 1; i <= 4; i++) { const y = y0 - ry - (h * 0.92 * i) / 5; forme(S, "path", { d: `M${x + w * 0.5} ${y}q${w * 0.2} ${w * 0.03} ${w * 0.4} 0`, class: "gradu", "stroke-width": w * 0.035 }); }
-  const xm = ((etiq[0][0] + etiq[1][0]) / 2) * 1000, a = etiq[0][1] * k, H = (etiq[1][1] - etiq[0][1]) * k, L = (etiq[1][0] - etiq[0][0]) * 1000, t = Math.min(H * 0.4, L * 0.215);
-  forme(S, "text", { x: xm, y: a + H * 0.47, "text-anchor": "middle", class: "bois", "font-size": t, "font-weight": 700 }, o.texte); forme(S, "text", { x: xm, y: a + H * 0.83, "text-anchor": "middle", class: "bois", "font-size": t * 0.84, "font-weight": 500 }, o.nom);
+  const xm = ((etiq[0][0] + etiq[1][0]) / 2) * 1000, a = etiq[0][1] * k, H = (etiq[1][1] - etiq[0][1]) * k, L = (etiq[1][0] - etiq[0][0]) * 1000, t = Math.min(H * 0.4, L * 0.2);
+  graver(S, xm, a + H * 0.47, t * 1.04, 800, o.texte, id + "v"); graver(S, xm, a + H * 0.84, t * 0.84, 700, o.nom, id + "n");
 }
 function dessinerInstruments(m, avant, fmt) {
   const S = $("cadrans"), k = 1000 * RATIO[fmt], P = PLACES[fmt]; S.replaceChildren(); S.setAttribute("viewBox", `0 0 1000 ${k}`);
@@ -61,6 +68,7 @@ function dessinerInstruments(m, avant, fmt) {
     const c = [P.jardin, P.maison, P.vent, P.baro][i % 4], R = (c[1][0] - c[0][0]) * 1000, a = GRAINES[i] * 6.28, d = R * (0.35 + 0.62 * Math.sqrt(GRAINES[i + 99])), r = R * (0.008 + GRAINES[i + 50] ** 3 * 0.028), x = c[0][0] * 1000 + d * Math.cos(a), y = c[0][1] * k + d * Math.sin(a);
     forme(S, "ellipse", { cx: x, cy: y, rx: r, ry: r * 1.15, fill: "#fff", "fill-opacity": 0.22, stroke: "#3b4a55", "stroke-opacity": 0.35, "stroke-width": r * 0.22 }); forme(S, "circle", { cx: x - r * 0.35, cy: y - r * 0.4, r: r * 0.28, fill: "#fff" });
   }
+  const B = $("bougie"), F = P.flamme; B.hidden = !F; if (F) B.style.cssText = `left:${F[0][0] * 100}%;top:${F[0][1] * 100}%;width:${(F[1][0] - F[0][0]) * 100}%;height:${(F[1][1] - F[0][1]) * 100}%`;
   // ardoise
   $("etat-station").textContent = cles && m.pabs !== null ? `Piles du capteur : ${m.piles === null ? "état inconnu" : m.piles === 1 ? "à changer" : "bonnes"}. Pression absolue : ${nb(m.pabs, 0)} hPa.` : "";
   const A = $("ardoise"), [a, b] = P.ardoise, { lever, coucher } = leverCoucher(m.heure);

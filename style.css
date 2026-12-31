@@ -42,9 +42,9 @@ main{position:absolute;inset:0;overflow:hidden}#instruments,#statistiques{displa
 .nuit .plaques div{filter:brightness(.8) drop-shadow(0 5px 6px rgba(0,0,0,.6))}
 dt{font-weight:600;font-size:1rem}.plaques dd{font-size:clamp(1.7rem,3vw,2.5rem);line-height:1.08;font-weight:700;letter-spacing:-.02em}.plaques .sous{font-size:.95rem;line-height:1.25;font-weight:500;letter-spacing:0;color:#12407f}
 
-.decor{position:relative;overflow:hidden}.decor>img,#cadrans,#froid,#averse2{position:absolute;inset:0;width:100%;height:100%}.decor>img{transition:opacity 1.2s}
+.decor{position:relative;overflow:hidden}.decor>img,#cadrans,#averse2{position:absolute;inset:0;width:100%;height:100%}.decor>img{transition:opacity 1.2s}
 .decor.mouille>img{filter:brightness(.88) saturate(1.1)}
-#froid{pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(225,240,252,.42) 100%);transition:opacity 1s}#averse2{pointer-events:none}
+#averse2{pointer-events:none}
 #cadrans text{font-family:Bricolage,sans-serif;fill:#2a231a}.nb{font-size:14px;font-weight:600}.nom{font-size:12px;font-weight:600}.val{font-size:23px;font-weight:700}.mot{font-size:9.5px;font-weight:600;fill:#7a4a1c!important}
 .portrait .nom{font-size:14.5px}.portrait .nb{font-size:15px}.portrait .mot{font-size:11px}
 .gradu{stroke:#23303b;fill:none;stroke-linecap:round;opacity:.85}#cadrans .bois{fill:#fffaf0;paint-order:stroke;stroke:rgba(38,18,4,.45);stroke-width:1.6px;stroke-linejoin:round}#cadrans .grave{fill:#331c0b}#cadrans .relief{fill:rgba(255,226,180,.55)}.voile{fill:#1c0f06;opacity:0}.nuit .voile{opacity:.38}
@@ -113,3 +113,11 @@ form button{cursor:pointer;min-height:44px;padding:.4rem 1.1rem;border:2px solid
 @media(orientation:landscape) and (max-height:560px){.plaques .sous,#conseil{display:none}.temp{font-size:4.2rem}}
 @media(prefers-reduced-motion:reduce){#nuages,#branche{animation:none}}
 
+
+/* flamme de la bougie : trois mouvements de durées différentes, pour ne jamais se répéter à l'identique */
+#bougie{position:absolute;pointer-events:none}#bougie[hidden]{display:none}#bougie img{position:absolute;inset:0;width:100%;height:100%;transform-origin:47% 92%;animation:vacille 2.9s ease-in-out infinite}
+#bougie i{position:absolute;left:47%;top:55%;width:900%;aspect-ratio:1;margin:-450% 0 0 -450%;border-radius:50%;background:radial-gradient(circle,rgba(255,196,96,.5),rgba(255,160,60,.16) 34%,transparent 68%);opacity:.12;animation:lueur 3.7s ease-in-out infinite}.nuit #bougie i{animation-name:lueur-nuit}
+@keyframes vacille{0%,100%{transform:rotate(0) scale(1,1)}11%{transform:rotate(-2.2deg) scale(.97,1.05)}23%{transform:rotate(1.4deg) scale(1.03,.95)}37%{transform:rotate(2.8deg) scale(.96,1.07)}48%{transform:rotate(-.8deg) scale(1.02,.97)}61%{transform:rotate(-3deg) scale(.98,1.03)}74%{transform:rotate(1deg) scale(1.04,.92)}87%{transform:rotate(2deg) scale(.97,1.04)}}
+@keyframes lueur{0%,100%{opacity:.12}17%{opacity:.2}34%{opacity:.09}52%{opacity:.17}70%{opacity:.08}86%{opacity:.19}}
+@keyframes lueur-nuit{0%,100%{opacity:.34}17%{opacity:.5}34%{opacity:.26}52%{opacity:.44}70%{opacity:.24}86%{opacity:.48}}
+@media(prefers-reduced-motion:reduce){#bougie img,#bougie i{animation:none}}

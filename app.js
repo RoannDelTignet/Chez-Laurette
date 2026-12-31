@@ -95,7 +95,7 @@ function dessinerTerrasse(m, A) {
   const fmt = W < 600 ? "portrait" : Ht > W * 0.95 ? "tablette" : "paysage", D = $("decor"), l = fmt === "paysage" ? Math.max(W, Ht / RATIO.paysage) : W;
   D.style.width = l + "px"; D.style.height = l * RATIO[fmt] + "px"; D.style.marginLeft = (W - l) / 2 + "px"; D.style.setProperty("--u", l / 1000 + "px");
   image("in-couvert", `images/photo-${fmt}-couvert.webp`, 1); image("in-soleil", `images/photo-${fmt}-soleil.webp`, A.soleil); image("in-nuit", `images/photo-${fmt}-nuit.webp`, A.nuit);
-  D.classList.toggle("nuit", A.nuit > 0.6); D.classList.toggle("mouille", m.averse > 0); $("froid").style.opacity = m.text !== null && m.text <= 0 ? 1 : 0;
+  D.classList.toggle("nuit", A.nuit > 0.6); D.classList.toggle("mouille", m.averse > 0);
   dessinerInstruments(m, pressionAvant(), fmt); tomber($("averse2"), m, 0.45);
 }
 // --- Fonctionnement ------------------------------------------------------------------------
