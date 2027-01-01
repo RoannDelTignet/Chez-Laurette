@@ -8,8 +8,8 @@ const TEMPS = (c) => c === 0 ? ["Grand soleil", 0.04, 1] : c === 1 ? ["Beau temp
 const pvPluie = (c) => c >= 51, pvNuit = (t) => hauteurSoleil(t) < -0.83;
 
 // --- Lecture ---------------------------------------------------------------------------------
-async function pvJson(url) {
-  let r; try { r = await fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined }); } catch (e) { throw new Error("Pas de réponse du service de prévisions. Vérifiez la connexion internet."); }
+async function pvJson(url, attente = 15000) {
+  let r; try { r = await fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(attente) : undefined }); } catch (e) { throw new Error("Pas de réponse du service de prévisions. Vérifiez la connexion internet."); }
   if (!r.ok) throw new Error(r.status === 429 ? "Trop de demandes au service de prévisions. Réessayez plus tard." : "Le service de prévisions ne répond pas correctement. Réessayez plus tard."); return r.json();
 }
 function pvTraduire(d) {

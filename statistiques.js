@@ -119,7 +119,7 @@ function stPanneau(dest, u, champs, S, p, pas, Ht, titre = true) {
   sec.append(hd); dest.append(sec);
   if (u === "rose") { stRose(sec, S.dir, S.vent); return; }
   const W = Math.max(280, sec.clientWidth), g = 46, dr = 10, y1 = Ht - 28, y0 = 12, X = (t) => g + ((t - p.a) / (p.b - p.a)) * (W - g - dr);
-  const pluie = u === "mm" ? stPluie(S.pluie, p) : null, tous = pluie ? pluie.barres.map((b) => b[1]) : champs.flatMap((c) => S[c].map((q) => q[1]));
+  const pluie = u === "mm" ? stPluie(S.pluie, p) : null, pr = pluie && champs[1] ? stPluie(S[champs[1]], p) : null; if (pluie && pr) pluie.prevu = pr.barres; const tous = pluie ? [...pluie.barres, ...(pluie.prevu || [])].map((b) => b[1]) : champs.flatMap((c) => S[c].map((q) => q[1]));
   if (!tous.length) { sec.classList.add("vide"); const q = document.createElement("p"); q.textContent = "Pas de mesures pour cette période."; sec.append(q); return; }
   let lo = tous.reduce((a, b) => Math.min(a, b)), hi = tous.reduce((a, b) => Math.max(a, b)); if (pluie || COURBES[champs[0]].zero) lo = 0;
   const mini = u === "hPa" ? 6 : u === "°C" ? 4 : u === "" ? 3 : 2; if (hi - lo < mini) { if (lo !== 0) lo -= (mini - hi + lo) / 2; hi = lo + mini; }
@@ -133,15 +133,15 @@ function stPanneau(dest, u, champs, S, p, pas, Ht, titre = true) {
   if (lo < 0 && hi > 0) forme(sv, "path", { d: `M${g} ${Y(0)}H${W - dr}`, stroke: "#22303f", "stroke-width": 1.2 });
   for (const [t, x] of stGrad(p, W)) { if (X(t) > g + 1) forme(sv, "path", { d: `M${X(t)} ${y1}v5`, stroke: "#7a5a34" }); if (X(t) > g + 14 && X(t) < W - 20) forme(sv, "text", { x: X(t), y: Ht - 8, "text-anchor": "middle" }, x); }
   const T = { sv, X, Y, y0, y1, W, u, champs, S, pluie };
-  if (pluie) for (const [t, v] of pluie.barres) { if (!v) continue; const g0 = Math.max(g, X(t)) + 1, d0 = Math.min(W - dr, X(pluie.suiv(t))) - 1, l = Math.min(30, Math.max(1.5, d0 - g0)), a = (g0 + d0 - l) / 2, y = Y(v), r = Math.min(4, l / 2, y1 - y); forme(sv, "path", { d: `M${a} ${y1}V${y + r}Q${a} ${y} ${a + r} ${y}H${a + l - r}Q${a + l} ${y} ${a + l} ${y + r}V${y1}Z`, fill: `url(#${id}pluie)` }); }
+  if (pluie) for (const [t, v, f] of [...pluie.barres, ...(pluie.prevu || []).map((x) => [...x, 1])]) { if (!v) continue; let g0 = Math.max(g, X(t)) + 1, d0 = Math.min(W - dr, X(pluie.suiv(t))) - 1; if (pluie.prevu) { const m = (g0 + d0) / 2, k = Math.min(24, (d0 - g0) / 2 - 1); if (f) { g0 = m + 1; d0 = m + k; } else { d0 = m - 1; g0 = m - k; } } const l = Math.min(30, Math.max(1.5, d0 - g0)), a = (g0 + d0 - l) / 2, y = Y(v), r = Math.min(4, l / 2, y1 - y); forme(sv, "path", { d: `M${a} ${y1}V${y + r}Q${a} ${y} ${a + r} ${y}H${a + l - r}Q${a + l} ${y} ${a + l} ${y + r}V${y1}Z`, ...(f ? { fill: "#5a3a1e", "fill-opacity": 0.16, stroke: "#5a3a1e", "stroke-width": 1.6, "stroke-dasharray": "4 3" } : { fill: `url(#${id}pluie)` }) }); }
   else for (const c of champs) {
     const q = S[c]; if (!q.length) continue; const trou = Math.max({ "5min": 40 * 6e4, "30min": 2 * HEURE, "4hour": 13 * HEURE, "1day": 3 * JOUR }[pas], 0); let d = "";
     q.forEach((x, i) => { d += (i && x[0] - q[i - 1][0] < trou ? "L" : "M") + X(x[0]).toFixed(1) + " " + Y(x[1]).toFixed(1); });
     let ai = "", i0 = 0; const bloc = (i) => { if (i - i0 > 1) ai += "M" + X(q[i0][0]).toFixed(1) + " " + y1 + q.slice(i0, i).map((x) => "L" + X(x[0]).toFixed(1) + " " + Y(x[1]).toFixed(1)).join("") + "L" + X(q[i - 1][0]).toFixed(1) + " " + y1 + "Z"; i0 = i; };
-    q.forEach((x, i) => { if (i && x[0] - q[i - 1][0] >= trou) bloc(i); }); bloc(q.length); forme(sv, "path", { d: ai, fill: `url(#${id}${c})` });
-    forme(sv, "path", { d, fill: "none", stroke: COURBES[c].c, "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }); if (q.length === 1) forme(sv, "circle", { cx: X(q[0][0]), cy: Y(q[0][1]), r: 4, fill: COURBES[c].c });
+    q.forEach((x, i) => { if (i && x[0] - q[i - 1][0] >= trou) bloc(i); }); bloc(q.length); if (!COURBES[c].prevu) forme(sv, "path", { d: ai, fill: `url(#${id}${c})` });
+    forme(sv, "path", { d, fill: "none", stroke: COURBES[c].c, "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round", ...(COURBES[c].prevu ? { "stroke-dasharray": "1 6.5", "stroke-width": 3.4 } : {}) }); if (q.length === 1) forme(sv, "circle", { cx: X(q[0][0]), cy: Y(q[0][1]), r: 4, fill: COURBES[c].c });
   }
-  if (!pluie && champs.length <= 2 && u !== "") for (const c of champs) if (S[c].length > 2) { const { mi, ma } = stBornes(S[c]); for (const [x, y] of COURBES[c].zero ? [[ma, -11]] : [[ma, -11], [mi, 20]]) { const X1 = X(x[0]), Y1 = Y(x[1]), h = Y1 + y < y0 + 12 || Y1 + y > y1 - 3 ? -y + 8 : y; forme(sv, "circle", { cx: X1, cy: Y1, r: 4.5, fill: "#fff", stroke: COURBES[c].c, "stroke-width": 2.5 }); forme(sv, "text", { x: Math.min(W - dr - 26, Math.max(g + 26, X1)), y: Y1 + h, "text-anchor": "middle", class: "pic" }, nb(x[1], COURBES[c].d === undefined ? 1 : COURBES[c].d) + (u === "°C" ? "°" : "")); } }
+  if (!pluie && champs.length <= 2 && u !== "" && !champs.some((c) => COURBES[c].prevu)) for (const c of champs) if (S[c].length > 2) { const { mi, ma } = stBornes(S[c]); for (const [x, y] of COURBES[c].zero ? [[ma, -11]] : [[ma, -11], [mi, 20]]) { const X1 = X(x[0]), Y1 = Y(x[1]), h = Y1 + y < y0 + 12 || Y1 + y > y1 - 3 ? -y + 8 : y; forme(sv, "circle", { cx: X1, cy: Y1, r: 4.5, fill: "#fff", stroke: COURBES[c].c, "stroke-width": 2.5 }); forme(sv, "text", { x: Math.min(W - dr - 26, Math.max(g + 26, X1)), y: Y1 + h, "text-anchor": "middle", class: "pic" }, nb(x[1], COURBES[c].d === undefined ? 1 : COURBES[c].d) + (u === "°C" ? "°" : "")); } }
   T.cur = forme(sv, "path", { stroke: "#22303f", "stroke-width": 1, visibility: "hidden" }); T.pts = forme(sv, "g", {}); stTraces.push(T);
   const vers = (x) => p.a + ((Math.min(W - dr, Math.max(g, x)) - g) / (W - g - dr)) * (p.b - p.a);
   sv.onpointermove = sv.onpointerdown = (ev) => { const b = sv.getBoundingClientRect(); stViser(vers(((ev.clientX - b.left) / b.width) * W), T, ev.clientX, ev.clientY); };
@@ -152,12 +152,13 @@ function stViser(t, T0, cx, cy) {
   const L = [], pres = (q) => { let a = 0, b = q.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (q[m][0] < t) a = m; else b = m; } return Math.abs(q[a][0] - t) < Math.abs(q[b][0] - t) ? q[a] : q[b]; }; let quand = null;
   for (const T of stTraces) {
     T.pts.replaceChildren(); T.cur.setAttribute("d", `M${T.X(t)} ${T.y0}V${T.y1}`); T.cur.setAttribute("visibility", "visible");
-    if (T.pluie) { const b = T.pluie.barres.filter((x) => x[0] <= t).pop(); if (b) { L.push(["pluie", b[1], T]); if (T === T0) quand = [b[0], T.pluie.suiv(b[0])]; } }
+    if (T.pluie) { const b = T.pluie.barres.filter((x) => x[0] <= t).pop(); if (b) { L.push(["pluie", b[1], T]); if (b && T.pluie.prevu) L.push(["pm-pluie", T.pluie.prevu.find((x) => x[0] === b[0])[1], T]); if (T === T0) quand = [b[0], T.pluie.suiv(b[0])]; } }
     else for (const c of T.champs) { if (!T.S[c].length) continue; const q = pres(T.S[c]); if (Math.abs(q[0] - t) > (stTraces.p.b - stTraces.p.a) / 12) continue; L.push([c, q[1], T]); forme(T.pts, "circle", { cx: T.X(q[0]), cy: T.Y(q[1]), r: 4.5, fill: COURBES[c].c, stroke: "#fff", "stroke-width": 2 }); if (T === T0 && !quand) quand = [q[0]]; }
   }
   const B = $("st-bulle"), d = stTraces.p.b - stTraces.p.a, w = quand ? quand[0] : t, h = document.createElement("p");
   h.textContent = quand && quand[1] ? (d <= 1.05 * JOUR ? `de ${heure(quand[0])} à ${heure(quand[1])}` : d <= 62 * JOUR ? stDate(w, { weekday: "long", day: "numeric", month: "long" }) : stDate(w, { month: "long", year: "numeric" })) : d > 31.1 * JOUR ? stDate(w, { day: "numeric", month: "long", year: "numeric" }) : stDate(w, { weekday: "short", day: "numeric", month: "short" }) + " à " + heure(w);
-  B.replaceChildren(h, ...L.map(([c, v]) => { const r = document.createElement("div"), i = document.createElement("i"), b = document.createElement("b"); i.style.setProperty("--c", COURBES[c].c); b.textContent = stVal(c, v); r.append(i, COURBES[c].nom, b); return r; }));
+  B.replaceChildren(h, ...L.map(([c, v]) => { const r = document.createElement("div"), i = document.createElement("i"), b = document.createElement("b"); i.style.setProperty("--c", COURBES[c].c); if (COURBES[c].prevu) i.className = "pt"; b.textContent = stVal(c, v); r.append(i, COURBES[c].nom, b); return r; }));
+  const pm = L.find(([c]) => c.startsWith("pm-")); if (pm) { const me = L.find(([c]) => "pm-" + c === pm[0]); if (me) { B.querySelectorAll("div")[0].childNodes[1].data = "Mesuré"; const r = document.createElement("div"), b = document.createElement("b"), e = pm[1] - me[1]; r.className = "ecart"; b.textContent = (e > 0 ? "+" : "") + stVal(me[0], e); r.append("Écart", b); B.append(r); } }
   // sens du vent, dès qu'une courbe de vent est affichée : la flèche montre où va le vent, le texte d'où il vient
   const V = L.find(([c]) => c === "vent" || c === "rafale");
   if (V && V[2].S.dir.length) {
@@ -270,15 +271,15 @@ function stControles() {
   const va = (n) => () => { ST.recul = Math.max(0, n(ST.recul)); afficherStatistiques(true); }; $("st-av").onclick = va((r) => r + 1); $("st-ap").onclick = va((r) => r - 1); $("st-auj").onclick = va(() => 0);
 }
 async function afficherStatistiques(force) {
-  stControles(); const Z = $("st-courbes"), vu = [Z.clientWidth, cles ? Math.floor(Date.now() / 6e5) : essai, !!cles].join(); if (!force && vu === stVu) return; stVu = vu;
+  stControles(); const Z = $("st-courbes"), vu = [Z.clientWidth, cles ? Math.floor(Date.now() / 6e5) : essai, !!cles, LIEU.lat, LIEU.lon].join(); if (!force && vu === stVu) return; stVu = vu;
   const p = stPlage(), jeton = ++stJeton, E = $("st-etat"), dire = (t, g) => { E.textContent = t; E.classList.toggle("grave", !!g); }, fl = ST.periode !== "dates" && ST.periode !== "24h";
   $("st-note").textContent = cles ? "" : "Exemples : aucune station n’est reliée sur cet appareil."; $("st-dates").hidden = ST.periode !== "dates"; $("st-av").hidden = $("st-ap").hidden = !fl; $("st-ap").disabled = !ST.recul; $("st-auj").hidden = !fl || !ST.recul; $("st-champs").hidden = ST.vue !== "comparer"; $("statistiques").dataset.vue = ST.vue;
   document.querySelector(".fleches").hidden = ST.periode === "dates"; const vider = () => { Z.replaceChildren(); stTraces = []; stLacher(); };
   if (!p || p.err) { vider(); dire(p ? p.err : "Choisissez une date de début et une date de fin.", !!p); return; }
   $("st-plage").textContent = stTitre(p); dire(cles && !Z.children.length ? "Lecture des mesures…" : ""); Z.classList.add("attend");
   try {
-    const { S, pas } = await stLire(p, TOUT); if (jeton !== stJeton) return; Z.style.minHeight = Z.offsetHeight + "px"; vider(); dire(""); stTraces.p = p; const v = ST.vue, d = p.b - p.a;
-    if (v === "ensemble") stEnsemble(Z, S, p);
+    const { S, pas } = await stLire(p, TOUT); if (jeton !== stJeton) return; const pm = ST.vue === "prevu" ? await pmLire(S, p, pas) : null; if (jeton !== stJeton) return; Z.style.minHeight = Z.offsetHeight + "px"; vider(); dire(""); stTraces.p = p; const v = ST.vue, d = p.b - p.a;
+    if (v === "ensemble") stEnsemble(Z, S, p); else if (v === "prevu") stPrevu(Z, pm, p, pas);
     else if (v === "comparer") {
       const G = new Map(); for (const c of ST.champs) { const u = COURBES[c].u; G.set(u, [...(G.get(u) || []), c]); } if (!G.size) dire("Choisissez les mesures à superposer.");
       for (const [u, cs] of G) stPanneau(Z, u, cs, S, p, pas, G.size === 1 ? 330 : 200);
@@ -290,7 +291,7 @@ async function afficherStatistiques(force) {
       for (const x of THEMES[v].champs) stFiche(c, x, S, p, THEMES[v].defaut && m);
       if (v === "vent") stPanneau(c, "rose", ["dir"], S, p, pas);
     }
-    if (d > 8 * JOUR && v !== "ensemble" && v !== "pluie") { const n = document.createElement("p"); n.id = "st-fin"; n.textContent = d > 31.1 * JOUR ? "Une valeur par jour : un pic bref peut ne pas apparaître." : "Une valeur toutes les 4 heures : un pic bref peut ne pas apparaître."; Z.append(n); }
+    if (d > 8 * JOUR && v !== "ensemble" && v !== "prevu" && v !== "pluie") { const n = document.createElement("p"); n.id = "st-fin"; n.textContent = d > 31.1 * JOUR ? "Une valeur par jour : un pic bref peut ne pas apparaître." : "Une valeur toutes les 4 heures : un pic bref peut ne pas apparaître."; Z.append(n); }
   } catch (e) { if (jeton !== stJeton) return; vider(); stVu = ""; dire(e.message, true); } finally { if (jeton === stJeton) { Z.classList.remove("attend"); Z.style.minHeight = ""; } }
 }
 addEventListener("scroll", () => { if (!$("st-bulle").hidden) stLacher(); }, { passive: true, capture: true });
