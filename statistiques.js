@@ -158,7 +158,11 @@ function stViser(t, T0, cx, cy) {
   const B = $("st-bulle"), d = stTraces.p.b - stTraces.p.a, w = quand ? quand[0] : t, h = document.createElement("p");
   h.textContent = quand && quand[1] ? (d <= 1.05 * JOUR ? `de ${heure(quand[0])} à ${heure(quand[1])}` : d <= 62 * JOUR ? stDate(w, { weekday: "long", day: "numeric", month: "long" }) : stDate(w, { month: "long", year: "numeric" })) : d > 31.1 * JOUR ? stDate(w, { day: "numeric", month: "long", year: "numeric" }) : stDate(w, { weekday: "short", day: "numeric", month: "short" }) + " à " + heure(w);
   B.replaceChildren(h, ...L.map(([c, v]) => { const r = document.createElement("div"), i = document.createElement("i"), b = document.createElement("b"); i.style.setProperty("--c", COURBES[c].c); b.textContent = stVal(c, v); r.append(i, COURBES[c].nom, b); return r; }));
-  B.hidden = false; const l = B.offsetWidth, k = B.offsetHeight; B.style.left = Math.max(8, cx + 18 + l > innerWidth - 8 ? cx - l - 18 : cx + 18) + "px"; B.style.top = Math.max(8, Math.min(innerHeight - k - 8, cy - k / 2)) + "px";
+  // hors du cadre en bois : son ombre (filter) décalerait un élément placé par rapport à l'écran
+  B.hidden = false; const l = B.offsetWidth, k = B.offsetHeight, e = 16, W = document.documentElement.clientWidth, borne = (v, m) => Math.max(8, Math.min(m - 8, v));
+  const droite = cx + e + l <= W - 8, gauche = cx - e - l >= 8, cote = droite || gauche;
+  B.style.left = (droite ? cx + e : gauche ? cx - e - l : borne(cx - l / 2, W - l)) + "px";
+  B.style.top = (cote ? borne(cy - k / 2, innerHeight - k) : cy - e - k >= 8 ? cy - e - k : borne(cy + e, innerHeight - k)) + "px";
 }
 function stLacher() { $("st-bulle").hidden = true; for (const T of stTraces) { T.cur.setAttribute("visibility", "hidden"); T.pts.replaceChildren(); } }
 const stVal = (c, v) => nb(v, COURBES[c].d === undefined ? 1 : COURBES[c].d) + (COURBES[c].u ? " " + COURBES[c].u : "");
@@ -281,3 +285,4 @@ async function afficherStatistiques(force) {
     if (d > 8 * JOUR && v !== "ensemble" && v !== "pluie") { const n = document.createElement("p"); n.id = "st-fin"; n.textContent = d > 31.1 * JOUR ? "Une valeur par jour : un pic bref peut ne pas apparaître." : "Une valeur toutes les 4 heures : un pic bref peut ne pas apparaître."; Z.append(n); }
   } catch (e) { if (jeton !== stJeton) return; vider(); stVu = ""; dire(e.message, true); } finally { if (jeton === stJeton) { Z.classList.remove("attend"); Z.style.minHeight = ""; } }
 }
+addEventListener("scroll", () => { if (!$("st-bulle").hidden) stLacher(); }, { passive: true, capture: true });
