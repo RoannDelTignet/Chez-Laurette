@@ -29,7 +29,7 @@ function cadran(S, [c, bord], k, o) {
   forme(g, "path", { d: "M-84-34A91 91 0 0 1-20-88.5Q-58-66-84-34Z", fill: "url(#reflet)" });      // reflet du verre
 }
 // Texte creusé dans le bois : ombre en haut des lettres, fond de gravure, arête éclairée en bas
-const GRAVURE = { fond: "#1d0d04", creux: "#f3e4c4", arete: "rgba(255,214,160,.38)" };
+const GRAVURE = { fond: "#1d0d04", creux: "#e6d2a9", arete: "rgba(255,214,160,.38)" };
 function graver(S, x, y, t, gras, texte, id) {
   const d = t * 0.055, a = { x, "text-anchor": "middle", "font-size": t, "font-weight": gras, class: "taille" }, c = forme(S.querySelector("defs"), "clipPath", { id }); forme(c, "text", { ...a, y }, texte);
   forme(S, "text", { ...a, x: x + d * 0.5, y: y + d, style: `fill:${GRAVURE.arete}` }, texte); forme(S, "text", { ...a, y, style: `fill:${GRAVURE.fond}` }, texte);
