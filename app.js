@@ -98,13 +98,28 @@ function dessinerTerrasse(m, A) {
   D.classList.toggle("nuit", A.nuit > 0.6); D.classList.toggle("mouille", m.averse > 0);
   dessinerInstruments(m, pressionAvant(), fmt); tomber($("averse2"), m, 0.45);
 }
+// --- Lumière de la pièce et du carnet -----------------------------------------------------------
+// Pages Prévisions et Statistiques : l'éclairage suit la hauteur réelle du soleil, de la lampe du soir au plein jour.
+// [hauteur en degrés, luminosité, chaleur, teinte du mur, teinte du jardin flou, soleil rasant, lampe, voile bleu dehors]
+const LUMIERES = [[-9, 0.75, 0.2, [188, 173, 150], [44, 58, 98], 0, 1, 0.5], [-4, 0.8, 0.15, [202, 187, 170], [98, 98, 150], 0.1, 0.7, 0.32], [0.5, 0.9, 0.12, [236, 212, 188], [255, 196, 160], 0.9, 0.2, 0.06], [7, 0.98, 0.07, [255, 238, 214], [255, 228, 194], 0.75, 0, 0], [18, 1.02, 0, [255, 252, 246], [255, 250, 240], 0.4, 0, 0], [35, 1.04, 0, [255, 255, 255], [255, 255, 255], 0.22, 0, 0]];
+function lumiere() {
+  const page = document.body.dataset.page; if (page !== "previsions" && page !== "statistiques") return;
+  const t = Date.now(), h = hauteurSoleil(t), matin = hauteurSoleil(t + 6e5) > h, L = LUMIERES; let i = 0; while (i < L.length - 2 && h > L[i + 1][0]) i++;
+  const k = Math.max(0, Math.min(1, (h - L[i][0]) / (L[i + 1][0] - L[i][0]))), m = (a, b) => a + (b - a) * k, v = L[i].map((a, j) => (Array.isArray(a) ? a.map((x, n) => Math.round(m(x, L[i + 1][j][n]))) : m(a, L[i + 1][j])));
+  // sous un ciel couvert, pas de rayon de soleil et un jour un peu plus gris
+  const A = M && cles ? ambiance(M) : null, clair = A && h > 3 ? A.soleil : 0.75, S = document.body.style, p = (n, x) => S.setProperty(n, x), gris = h > 3 ? (1 - clair) * 0.06 : 0;
+  p("--lum", (v[1] - gris).toFixed(3)); p("--chaud", (v[2] * (h > 0 ? 0.4 + 0.6 * clair : 1)).toFixed(3)); p("--mur", `rgb(${v[3]})`); p("--fond", `rgb(${v[4]})`); p("--rayon", (v[5] * clair).toFixed(3)); p("--lampe", v[6].toFixed(3)); p("--dehors", v[7].toFixed(3));
+  p("--ton", matin ? "255,206,178" : "255,172,92"); p("--cote", matin ? "112deg" : "248deg"); document.body.classList.toggle("nuit", h < -4);
+}
+setInterval(lumiere, 6e4); document.addEventListener("visibilitychange", lumiere);
 // --- Fonctionnement ------------------------------------------------------------------------
 function afficher() {
   const page = ["#previsions", "#instruments", "#statistiques"].includes(location.hash) ? location.hash.slice(1) : "maison", B = document.body.classList;
   document.body.dataset.page = page; for (const p of ["maison", "previsions", "instruments", "statistiques"]) { const l = $("l-" + p); if (p === page) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current"); } B.remove("defile");
+  lumiere();
   if (page === "statistiques" && (M || cles)) afficherStatistiques();
   if (page === "previsions") afficherPrevisions();
-  if (!M) return; const A = ambiance(M); B.toggle("nuit", A.nuit > 0.6);
+  if (!M) return; const A = ambiance(M); if (page === "maison" || page === "instruments") B.toggle("nuit", A.nuit > 0.6);
   if (page === "instruments") { B.toggle("encre", A.nuit < 0.5); dessinerTerrasse(M, A); } else if (page === "statistiques") B.remove("encre"); else { dessinerMaison(M, A); cadrer(); }
 }
 function direEtat(t, grave) { document.querySelectorAll(".etat").forEach((e) => { e.textContent = t; e.classList.toggle("grave", !!grave); }); }

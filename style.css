@@ -58,10 +58,10 @@ dt{font-weight:600;font-size:1rem}.plaques dd{font-size:clamp(1.7rem,3vw,2.5rem)
 
 /* carnet de statistiques : même bois peint et mêmes hortensias que le panneau */
 #statistiques{background:#8fb4d8 url(images/fond-carnet.webp) center/cover!important;padding:calc(env(safe-area-inset-top) + 1.3rem + var(--pan)*.316) max(.8rem,3vw) calc(env(safe-area-inset-bottom) + 2.5rem)}
-.nuit #statistiques{background-blend-mode:multiply!important;background-color:#33456b!important}
+
 .feuille{--encre:#14294a;--pale:#52627a;position:relative;max-width:70rem;margin:auto;color:var(--encre);padding:.9rem clamp(.7rem,2vw,1.5rem) 1.6rem;border:22px solid transparent;border-image:url(images/cadre.webp) 60/24px stretch;filter:drop-shadow(0 12px 18px rgba(10,20,40,.4))}
 .feuille::before{content:"";position:absolute;inset:-3px;z-index:-1;background:repeating-linear-gradient(180deg,transparent 0 126px,rgba(112,96,64,.2) 126px 127px,rgba(255,255,255,.8) 127px 128.500px),linear-gradient(90deg,#f6f0e2,#fdfaf3 30%,#f8f3e7 70%,#fbf7ee)}
-.nuit .feuille{filter:brightness(.88) drop-shadow(0 12px 18px rgba(0,0,0,.5))}
+
 .fleurs{position:absolute;bottom:-30px;width:clamp(104px,13vw,168px);pointer-events:none;filter:drop-shadow(0 3px 3px rgba(20,30,50,.35))}.fleurs.g{left:-30px}.fleurs.d{right:-30px}
 .feuille h2{font-family:Craie,cursive;font-size:2.3rem;font-weight:400;line-height:1.1;color:#0b3a80}#st-note{color:var(--pale)}#st-note:empty{display:none}
 #f-stat{gap:0;margin:0;grid-template-columns:minmax(0,1fr)}#statistiques{overflow-x:hidden!important}.feuille [hidden]{display:none!important}
@@ -154,7 +154,7 @@ nav #menu{display:grid;grid-template-columns:auto auto;gap:.3rem;flex:none}#menu
 @media(hover:hover){.carte:hover{border-color:var(--c)}}
 .fiche{border-radius:12px;background:linear-gradient(color-mix(in srgb,var(--c) 12%,rgba(255,247,230,.6)),rgba(255,247,230,.46)),url(images/carnet-bois.webp) 0 0/760px auto}.fiche.eteinte{border-color:rgba(74,42,14,.5);background:linear-gradient(rgba(240,222,190,.6),rgba(240,222,190,.6)),url(images/carnet-bois.webp) 0 0/760px auto}.fiche label{color:var(--encre)}.fiche dd,.fiche label{text-shadow:0 1px 0 rgba(255,246,224,.9)}.fiche.eteinte dl{opacity:.75}
 .panneau .pic{fill:var(--encre);stroke:#f6e7cb}.panneau text{fill:#3b3a3f;font-weight:600}#f-stat #st-champs .puce:has(:checked){background:linear-gradient(rgba(255,250,238,.7),rgba(255,250,238,.6)),url(images/carnet-bois.webp)}#st-dates input{background:#fdf4e2;border-color:var(--creux)}
-.nuit .feuille{filter:brightness(.8) drop-shadow(0 14px 18px rgba(0,0,0,.6))}
+
 @media(max-width:899px){.fleurs{width:130px;bottom:-36px}.fleurs.g{left:-36px}.fleurs.d{right:-36px}}
 @media(max-width:699px){.feuille{border-width:17px;border-image-width:17px;padding:.6rem .5rem 3.4rem}.feuille h2{font-size:1.6rem;padding-left:1rem}.rameau{width:15rem;margin-top:-1rem}#st-note{padding-left:.3rem}.fleurs{width:112px;bottom:-24px}.fleurs.g{left:-24px}.fleurs.d{right:-24px}.carte h3{font-size:.92rem}.fleches output{font-size:.88rem}}
 @media(max-width:699px){.fiche dd.quand{white-space:normal}[data-vue=pluie] .fiche dl{grid-template-columns:auto auto 1.25fr}}
@@ -163,14 +163,14 @@ nav #menu{display:grid;grid-template-columns:auto auto;gap:.3rem;flex:none}#menu
 
 /* ---- Prévisions : la façade, une fenêtre par jour ---- */
 #previsions{background:linear-gradient(100deg,rgba(255,244,222,.34),transparent 40%,rgba(80,50,25,.13)),rgb(227,208,186) url(images/mur-interieur.webp) 0 0/560px auto!important;overflow-x:hidden!important;padding:calc(env(safe-area-inset-top) + 1rem + var(--pan)*.316) max(.8rem,3vw) calc(env(safe-area-inset-bottom) + 2rem)}
-.nuit #previsions{background:linear-gradient(#b5b5b5,#b5b5b5),#fff url(images/mur-interieur.webp) 0 0/560px auto!important;background-blend-mode:multiply!important}
+
 #pv-jours,#pv-jours2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem clamp(.4rem,1.6vw,1.3rem);max-width:72rem;margin:auto}
-.vue{position:relative}.vue img{position:relative;display:block;width:100%;height:auto}.nuit .vue img{filter:brightness(.71)}
+.vue{position:relative}.vue img{position:relative;display:block;width:100%;height:auto}
 .pv-ciel{position:absolute;left:16.3%;right:16.3%;top:15.7%;bottom:13.8%;overflow:hidden;background:#8bb8e0}.pv-ciel>*{position:absolute}.pv-nu{left:-6%;top:-8%;width:240%;height:76%;animation:pv-nu var(--nu,120s) linear var(--dec,0s) infinite}.pv-pl,.pv-haie,.pv-jardin,.pv-gouttes,.pv-brume{inset:0;width:100%;height:100%}
 .pv-soleil{width:90%;aspect-ratio:1;right:-16%;top:-34%;border-radius:50%;background:radial-gradient(circle,#fff 0 7%,#fff3c4 11%,rgba(255,232,160,.62) 19%,rgba(255,232,170,.22) 38%,transparent 66%)}
 .pv-jardin{background:center/100% 100% no-repeat}.pv-gouttes{background:url(images/gouttes.webp) 0 0/100% auto}.pv-brume{background:linear-gradient(rgba(214,220,225,.55),rgba(222,227,230,.93) 48%,rgba(216,222,225,.72) 72%,rgba(206,214,216,.4))}
 .plaque{position:relative;margin:-.2rem auto 0;width:min(94%,15.5rem);padding:.4rem .5rem .6rem;text-align:center;color:#10233f;border-radius:10px;border:1.5px solid rgba(74,42,14,.8);background:linear-gradient(rgba(255,247,230,.5),rgba(255,247,230,.36)),url(images/carnet-bois.webp) 0 0/620px auto;box-shadow:inset 1.5px 1.5px 0 rgba(255,246,226,.9),inset -1px -1.5px 2px rgba(110,66,24,.35),0 5px 9px rgba(50,30,10,.42);text-shadow:0 1.2px 0 rgba(255,246,224,.95)}
-.nuit .plaque{filter:brightness(.82)}.plaque h3{margin:0;font-family:Titre,cursive;font-size:1.08rem;color:#123f7c;text-shadow:0 1.3px 0 rgba(255,246,226,.95),0 -.8px 0 rgba(4,12,34,.6)}.plaque p{margin:0;font-size:.9rem;font-weight:600;color:#3b3a3f;line-height:1.25}.plaque .tt{font-size:1.95rem;line-height:1.12;letter-spacing:-.02em}.tt b{color:#a32917;font-weight:750}.tt span{color:#1d56a3;font-weight:650;font-size:.72em;margin-left:.5rem}.plaque .mot{font-size:1rem;color:#10233f}
+.plaque h3{margin:0;font-family:Titre,cursive;font-size:1.08rem;color:#123f7c;text-shadow:0 1.3px 0 rgba(255,246,226,.95),0 -.8px 0 rgba(4,12,34,.6)}.plaque p{margin:0;font-size:.9rem;font-weight:600;color:#3b3a3f;line-height:1.25}.plaque .tt{font-size:1.95rem;line-height:1.12;letter-spacing:-.02em}.tt b{color:#a32917;font-weight:750}.tt span{color:#1d56a3;font-weight:650;font-size:.72em;margin-left:.5rem}.plaque .mot{font-size:1rem;color:#10233f}
 .pv{margin-top:1.5rem!important;max-width:72rem!important;padding:.7rem clamp(.6rem,1.6vw,1.2rem) .7rem!important}
 .pv header{display:flex;align-items:center;gap:.4rem 1.6rem;margin-bottom:.5rem}.pv h2{font-size:1.75rem;white-space:nowrap}.pv .rameau{width:18rem;margin-top:-1.05rem}#pv-phrase{flex:1;font-size:1.18rem;font-weight:650;line-height:1.3;text-shadow:var(--relief)}
 #pv-duree{display:flex;border:1.5px solid var(--creux);border-radius:11px;overflow:hidden;box-shadow:inset 1.5px 1.5px 0 var(--clair),0 1.5px 0 rgba(255,246,226,.8)}#pv-duree .puce{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 .95rem;font-weight:700;cursor:pointer;white-space:nowrap;text-shadow:var(--relief)}#pv-duree .puce+.puce{border-left:1.5px solid var(--creux)}#pv-duree .puce:has(:checked){background:linear-gradient(rgba(10,62,138,.88),rgba(9,50,116,.84)),url(images/carnet-bois.webp);color:#fdf0d6;text-shadow:0 1.5px 1.5px rgba(2,8,24,.9)}
@@ -205,14 +205,14 @@ body:not([data-page=statistiques]) #st-bulle{display:none}
 @media(max-width:899px){#f-stat .onglet .long:not(:last-child){display:none}#f-stat .onglet .court{display:inline}}
 @media(max-width:819px){#st-onglets{display:grid;grid-template-columns:repeat(3,1fr)}}
 .pm-note a{color:#123f7c;font-weight:650}
-#pv-suite{max-width:72rem;margin:1.8rem auto 0}#pv-suite[hidden]{display:none}.pv-titre{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 1.2rem;margin:0 0 .7rem;padding:.55rem 1rem;color:#10233f;border-radius:10px;border:1.5px solid rgba(74,42,14,.8);background:linear-gradient(rgba(255,247,230,.5),rgba(255,247,230,.36)),url(images/carnet-bois.webp) 0 0/620px auto;box-shadow:inset 1.5px 1.5px 0 rgba(255,246,226,.9),0 5px 9px rgba(60,35,10,.3)}.pv-titre h2{margin:0;font-family:Titre,cursive;font-size:1.5rem;color:#123f7c}.pv-titre p{margin:0;font-weight:600}.nuit .pv-titre{filter:brightness(.82)}
+#pv-suite{max-width:72rem;margin:1.8rem auto 0}#pv-suite[hidden]{display:none}.pv-titre{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 1.2rem;margin:0 0 .7rem;padding:.55rem 1rem;color:#10233f;border-radius:10px;border:1.5px solid rgba(74,42,14,.8);background:linear-gradient(rgba(255,247,230,.5),rgba(255,247,230,.36)),url(images/carnet-bois.webp) 0 0/620px auto;box-shadow:inset 1.5px 1.5px 0 rgba(255,246,226,.9),0 5px 9px rgba(60,35,10,.3)}.pv-titre h2{margin:0;font-family:Titre,cursive;font-size:1.5rem;color:#123f7c}.pv-titre p{margin:0;font-weight:600}
 /* le temps en mouvement derrière les carreaux */
 @keyframes pv-nu{to{transform:translateX(-50%)}}@keyframes pv-haie{from{transform:skewX(calc(var(--ha)*-.35))}to{transform:skewX(calc(var(--ha)*-1))}}@keyframes pv-banc{from{transform:translateX(-22%)}to{transform:translateX(22%)}}@keyframes pv-halo{50%{transform:scale(1.07);filter:brightness(1.05)}}
 .pv-haie{background:center/100% 100% no-repeat;-webkit-mask:linear-gradient(transparent 60%,#000 69%);mask:linear-gradient(transparent 60%,#000 69%);transform-origin:50% 104%;animation:pv-haie var(--hs,4s) ease-in-out var(--dec,0s) infinite alternate}.pv-soleil{animation:pv-halo 8s ease-in-out infinite}
 .pv-brume{overflow:hidden}.pv-brume::before,.pv-brume::after{content:"";position:absolute;inset:-5% -60%;background:radial-gradient(38% 15% at 30% 52%,rgba(245,248,250,.85),transparent),radial-gradient(34% 12% at 68% 60%,rgba(240,244,247,.8),transparent),radial-gradient(30% 10% at 48% 42%,rgba(236,241,245,.7),transparent);animation:pv-banc 26s ease-in-out infinite alternate}.pv-brume::after{background:radial-gradient(40% 13% at 62% 66%,rgba(246,249,250,.8),transparent),radial-gradient(30% 16% at 25% 74%,rgba(238,243,246,.75),transparent),radial-gradient(34% 11% at 80% 46%,rgba(233,239,243,.75),transparent);animation:pv-banc 39s ease-in-out -12s infinite alternate-reverse}
 @media(prefers-reduced-motion:reduce){.pv-nu,.pv-haie,.pv-soleil,.pv-brume::before,.pv-brume::after{animation:none}}
 /* plaque : bois clair dans un petit cadre de bois peint en bleu, détachée de la fenêtre */
-.plaque{margin-top:.75rem;border:10px solid transparent;border-radius:0;border-image:url(images/carnet-cadre.webp) 40/10px stretch;background-clip:padding-box;box-shadow:none;filter:drop-shadow(0 5px 6px rgba(50,30,10,.42));padding:.3rem .35rem .45rem}.nuit .plaque{filter:brightness(.82) drop-shadow(0 5px 6px rgba(20,10,4,.5))}.plaque .mot{text-wrap:balance}
+.plaque{margin-top:.75rem;border:10px solid transparent;border-radius:0;border-image:url(images/carnet-cadre.webp) 40/10px stretch;background-clip:padding-box;box-shadow:none;filter:drop-shadow(0 5px 6px rgba(50,30,10,.42));padding:.3rem .35rem .45rem}.plaque .mot{text-wrap:balance}
 @media(max-width:699px){.plaque{border-width:8px;border-image-width:8px;padding:.25rem .15rem .4rem;margin-top:.6rem}.plaque .mot{font-size:.86rem}}
 .pv-jour{display:flex;flex-direction:column}.pv-jour .plaque{flex:1;box-sizing:border-box;margin-inline:auto}.plaque .mot span{white-space:nowrap}.plaque .tiret{white-space:pre!important}
 @media(max-width:699px),(min-width:900px) and (max-width:1010px){.plaque .mot span{display:block}.plaque .mot .tiret{display:none}}
@@ -220,3 +220,11 @@ body:not([data-page=statistiques]) #st-bulle{display:none}
 .pv-jour .plaque{width:min(100%,17rem)}
 @media(max-width:699px){.pv-jour .plaque{width:100%}}
 .vue img{aspect-ratio:1.102}
+/* lumière selon l'heure : --lum, --chaud, --mur, --fond, --rayon, --lampe et --dehors viennent de lumiere() */
+body{--lum:1;--chaud:0;--mur:#fff;--fond:#fff;--rayon:.3;--lampe:0;--dehors:0;--ton:255,206,178;--cote:112deg}
+#previsions{background:linear-gradient(var(--mur),var(--mur)),#fff url(images/mur-interieur.webp) 0 0/560px auto!important;background-blend-mode:multiply!important}#statistiques{background-blend-mode:multiply!important;background-color:var(--fond)!important}
+.feuille{filter:brightness(var(--lum)) sepia(var(--chaud)) drop-shadow(0 14px 18px rgba(20,12,4,.5))}.vue img,.pv-titre{filter:brightness(var(--lum)) sepia(calc(var(--chaud)*.6))}.plaque{filter:brightness(var(--lum)) sepia(var(--chaud)) drop-shadow(0 5px 6px rgba(50,30,10,.45))}
+:is([data-page=previsions],[data-page=statistiques]) #panneau{filter:brightness(var(--lum)) drop-shadow(0 5px 6px rgba(8,10,20,.5))!important}:is([data-page=previsions],[data-page=statistiques]) #menu{filter:brightness(var(--lum))}
+.pv-ciel::after{content:"";position:absolute;inset:0;background:rgb(14,26,62);opacity:var(--dehors)}
+#eclairage{display:none;position:fixed;inset:0;z-index:3;pointer-events:none}:is([data-page=previsions],[data-page=statistiques]) #eclairage{display:block}
+#eclairage::before,#eclairage::after{content:"";position:absolute;inset:0}#eclairage::before{opacity:var(--rayon);background:linear-gradient(var(--cote),rgba(var(--ton),.42),rgba(var(--ton),.17) 34%,transparent 62%)}#eclairage::after{opacity:var(--lampe);background:radial-gradient(75% 65% at 50% 34%,rgba(255,190,104,.17),rgba(255,176,90,.05) 55%,transparent 75%),radial-gradient(120% 110% at 50% 38%,transparent 58%,rgba(14,8,6,.3))}
