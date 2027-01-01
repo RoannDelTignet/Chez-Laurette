@@ -158,6 +158,14 @@ function stViser(t, T0, cx, cy) {
   const B = $("st-bulle"), d = stTraces.p.b - stTraces.p.a, w = quand ? quand[0] : t, h = document.createElement("p");
   h.textContent = quand && quand[1] ? (d <= 1.05 * JOUR ? `de ${heure(quand[0])} à ${heure(quand[1])}` : d <= 62 * JOUR ? stDate(w, { weekday: "long", day: "numeric", month: "long" }) : stDate(w, { month: "long", year: "numeric" })) : d > 31.1 * JOUR ? stDate(w, { day: "numeric", month: "long", year: "numeric" }) : stDate(w, { weekday: "short", day: "numeric", month: "short" }) + " à " + heure(w);
   B.replaceChildren(h, ...L.map(([c, v]) => { const r = document.createElement("div"), i = document.createElement("i"), b = document.createElement("b"); i.style.setProperty("--c", COURBES[c].c); b.textContent = stVal(c, v); r.append(i, COURBES[c].nom, b); return r; }));
+  // sens du vent, dès qu'une courbe de vent est affichée : la flèche montre où va le vent, le texte d'où il vient
+  const V = L.find(([c]) => c === "vent" || c === "rafale");
+  if (V && V[2].S.dir.length) {
+    const q = pres(V[2].S.dir), f = V[2].S.vent.length ? pres(V[2].S.vent) : null;
+    if (Math.abs(q[0] - t) <= d / 12) { const r = document.createElement("div"), b = document.createElement("b"); r.className = "sens"; const calme = f && f[1] < 1;
+      if (calme) r.append("Sens du vent", b); else { const k = forme(r, "svg", { viewBox: "-8 -8 16 16", "aria-hidden": "true" }); forme(k, "path", { d: "M0 7L-5 -6L0 -3L5 -6Z", fill: COURBES.dir.c, transform: `rotate(${q[1]})` }); r.append("Sens du vent", b); }
+      b.textContent = calme ? "calme" : VENTS[Math.round(q[1] / 22.5) % 16]; B.append(r); }
+  }
   // hors du cadre en bois : son ombre (filter) décalerait un élément placé par rapport à l'écran
   B.hidden = false; const l = B.offsetWidth, k = B.offsetHeight, e = 16, W = document.documentElement.clientWidth, borne = (v, m) => Math.max(8, Math.min(m - 8, v));
   const droite = cx + e + l <= W - 8, gauche = cx - e - l >= 8, cote = droite || gauche;

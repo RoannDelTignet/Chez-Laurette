@@ -189,3 +189,5 @@ nav #menu{display:grid;grid-template-columns:auto auto;gap:.3rem;flex:none}#menu
 #previsions.sans .pv #pv-heures,#previsions.sans #pv-duree{visibility:hidden}#pv-reessayer{min-height:44px;padding:0 1rem;border-radius:10px;border:1.5px solid var(--creux);background:#fdf4e2;color:#123f7c;font-weight:700;cursor:pointer}#pv-reessayer[hidden]{display:none}
 #f-lieu{margin-top:1.4rem;padding-top:1.2rem;border-top:1px solid #cfd8e4}#lieu-dit{font-weight:600}#lieu-dit.grave{color:#8c1d18}#lieux{display:grid;gap:.4rem;margin:.4rem 0}#lieux:empty{display:none}#lieux button{text-align:left}
 body:not([data-page=statistiques]) #st-bulle{display:none}
+#st-bulle .sens svg{width:1rem;height:1rem;flex:none;margin:0 -.05rem}#st-bulle .sens b{white-space:nowrap}
+#st-bulle{width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box}
