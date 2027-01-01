@@ -147,3 +147,16 @@ for (const p of ["previsions", "instruments", "statistiques"]) $(p).onscroll = (
 addEventListener("hashchange", () => { scrollTo(0, 0); $("instruments").scrollTop = $("statistiques").scrollTop = 0; afficher(); });
 let attente = 0; addEventListener("resize", () => { clearTimeout(attente); attente = setTimeout(() => { peindreEtoiles($("etoiles")); afficher(); }, 120); });
 peindreEtoiles($("etoiles")); demarrer(); document.fonts && document.fonts.ready.then(() => document.body.dataset.page === "maison" && cadrer());
+
+// --- Nouvelle version --------------------------------------------------------------------------
+// L'iPad garde l'ancienne page en mémoire : à l'ouverture et à chaque retour, on compare avec la page publiée et on recharge si elle a changé.
+let majVue = 0;
+async function majVerifier() {
+  const ici = document.querySelector('script[src*="app.js?v="]'); if (!ici || !/^http/.test(location.protocol) || document.hidden || $("reglages").open || Date.now() - majVue < 6e4) return; majVue = Date.now();
+  try {
+    const r = await fetch(location.pathname + location.search, { cache: "reload" }); if (!r.ok) return;      // « reload » remplace aussi la copie gardée par le navigateur
+    const V = (t) => +(/app\.js\?v=(\d+)/.exec(t) || [])[1], n = V(await r.text()); if (!(n > V(ici.src)) || $("reglages").open) return;
+    if (sessionStorage.getItem("chez-laurette-maj") === String(n)) return; sessionStorage.setItem("chez-laurette-maj", n); location.reload();      // un seul essai par version
+  } catch (e) { /* hors ligne : on garde la version présente */ }
+}
+majVerifier(); document.addEventListener("visibilitychange", majVerifier); addEventListener("pageshow", majVerifier); setInterval(majVerifier, 18e5);
