@@ -4,7 +4,7 @@
 let PREV = null, pvDuree = 24, pvVu = "", pvErreur = "", pvEnCours = null, LIEU = { nom: "Nantes", lat: CONFIG.latitude, lon: CONFIG.longitude, defaut: true };
 try { const l = JSON.parse(localStorage.getItem("chez-laurette-lieu")); if (l && isFinite(l.lat) && isFinite(l.lon)) LIEU = l; } catch (e) { /* Nantes */ }
 const pvPlacer = () => { CONFIG.latitude = LIEU.lat; CONFIG.longitude = LIEU.lon; }; pvPlacer();          // lever et coucher du soleil au même endroit
-const TEMPS = (c) => c === 0 ? ["Grand soleil", 0.04, 1] : c === 1 ? ["Beau temps", 0.2, 1] : c === 2 ? ["Soleil et nuages", 0.5, 1] : c === 3 ? ["Ciel couvert", 0.95, 0] : c < 50 ? ["Brouillard", 1, 0] : c < 60 ? ["Bruine", 0.95, 0] : c < 70 ? ["Pluie", 1, 0] : c < 80 ? ["Neige", 1, 0] : c < 83 ? ["Averses", 0.7, 0.7] : c < 90 ? ["Averses de neige", 0.8, 0.5] : ["Orages", 1, 0];
+const TEMPS = (c) => c === 0 ? ["Grand soleil", 0.04, 1] : c === 1 ? ["Beau temps", 0.2, 1] : c === 2 ? ["Éclaircies", 0.5, 1] : c === 3 ? ["Ciel couvert", 0.95, 0] : c < 50 ? ["Brouillard", 1, 0] : c < 60 ? ["Bruine", 0.95, 0] : c < 70 ? ["Pluie", 1, 0] : c < 80 ? ["Neige", 1, 0] : c < 83 ? ["Averses", 0.7, 0.7] : c < 90 ? ["Averses de neige", 0.8, 0.5] : ["Orages", 1, 0];
 const pvPluie = (c) => c >= 51, pvNuit = (t) => hauteurSoleil(t) < -0.83;
 
 // --- Lecture ---------------------------------------------------------------------------------
@@ -52,21 +52,67 @@ function pvIcone(S, x, y, r, code, nuit) {
   if (pvPluie(code)) for (const d of code < 60 ? [-3, 7] : [-7, 1.5, 10]) forme(g, "path", (code >= 71 && code < 80) || code === 85 ? { d: `M${d} 13v5M${d - 2.2} 14.2l4.4 2.6M${d + 2.2} 14.2l-4.4 2.6`, stroke: "#4a78b5", "stroke-width": 1.3 } : { d: `M${d} 12.5l-2 6`, stroke: "#1f5fb4", "stroke-width": 2.4, "stroke-linecap": "round" });
   if (code >= 95) forme(g, "path", { d: "M4 9l-5 7h4l-2 6 7-8h-4l2-5z", fill: "#f2b01e", stroke: "#a86a05", "stroke-width": 0.9 });
 }
-const PV_OBJETS = ["lavande", "hortensia", "livres", "chat", "geranium", "livres", "lavande", "hortensia"];
+const PV_OBJETS = ["lavande", "hortensia", "livres", "siamois", "geranium", "livres", "lavande", "hortensia"];
+// --- Le temps qui passe derrière les carreaux ---------------------------------------------------
+// Une seule boucle pour toutes les fenêtres, et seules celles qu'on voit sont dessinées.
+const pvScenes = new Map(), pvCalme = matchMedia("(prefers-reduced-motion: reduce)"), alea = (a, b) => a + Math.random() * (b - a); let pvTourne = 0, pvAvant = 0;
+const pvOeil = new IntersectionObserver((L) => { for (const e of L) { const c = pvScenes.get(e.target); if (c) c.vu = e.isIntersecting; } if (!pvTourne && [...pvScenes.values()].some((c) => c.vu)) pvTourne = requestAnimationFrame(pvBoucle); });
+function pvScene(cv, o) {
+  const c = { ...o, cv, vu: false, x: cv.getContext("2d"), l: 0, h: 0, P: [], R: [], F: [], eclair: alea(1500, 5000), oiseaux: null, prochain: alea(2000, 16000) }; pvScenes.set(cv, c); pvOeil.observe(cv);
+}
+function pvPreparer(c) {
+  const e = Math.min(2, devicePixelRatio || 1); c.l = c.cv.clientWidth; c.h = c.cv.clientHeight; c.cv.width = c.l * e; c.cv.height = c.h * e; c.x.setTransform(e, 0, 0, e, 0, 0); const S = c.l * c.h / 42000;
+  const n = c.neige ? Math.min(170, 55 + c.neige * 12) : c.pluie ? (c.bruine ? 45 : Math.min(150, 42 + c.pluie * 6)) : 0; c.P = Array.from({ length: Math.round(n * S) }, () => ({ x: alea(-0.3, 1.1) * c.l, y: alea(0, 1) * c.h, k: alea(0.35, 1), f: alea(0, 6) }));
+  c.R = Array.from({ length: c.pluie ? Math.round((c.bruine ? 3 : Math.min(10, 4 + c.pluie / 3)) * Math.min(1.4, S)) : 0 }, () => ({ x: alea(0.03, 0.97) * c.l, y: alea(-0.2, 0.9) * c.h, r: alea(1.3, 2.5), a: alea(0, 2500), v: 0, tr: [] }));
+  c.F = Array.from({ length: c.raf >= 45 && !c.neige ? Math.min(9, Math.round((c.raf - 30) / 9)) : 0 }, () => ({ x: alea(-1.5, 1) * c.l, y: alea(0.35, 0.95) * c.h, a: alea(0, 6), t: alea(2, 3.8), v: alea(0.7, 1.3), c: ["#7a4a1c", "#94672a", "#5d5a22", "#a4561f"][Math.floor(alea(0, 4))] }));
+}
+function pvDessiner(c, dt) {
+  const { x, l, h } = c, k = dt / 16.7, vent = Math.min(1, c.raf / 110); x.clearRect(0, 0, l, h); x.lineCap = "round";
+  if (c.orage && (c.eclair -= dt) < 0) {                       // un éclair isolé, sans clignotement
+    if (!c.trait) { let a = alea(0.15, 0.85) * l, b = 0; c.trait = [[a, 0]]; while (b < h * 0.46) { a += alea(-9, 9); b += alea(5, 13); c.trait.push([a, b]); } }
+    const f = Math.max(0, 1 + c.eclair / 520); x.fillStyle = `rgba(226,234,255,${0.42 * f * f})`; x.fillRect(0, 0, l, h);
+    for (const [w, q] of [[5, 0.2], [1.5, 0.95]]) { x.strokeStyle = `rgba(246,246,255,${q * f})`; x.lineWidth = w; x.beginPath(); c.trait.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.stroke(); }
+    if (f <= 0) { c.eclair = alea(6000, 13000); c.trait = null; }
+  }
+  if (c.beau && c.raf < 50) {                                  // quelques oiseaux, de temps en temps
+    if (!c.oiseaux && (c.prochain -= dt) < 0) c.oiseaux = { x: -20, y: alea(0.1, 0.34) * h, t: 0, L: Array.from({ length: Math.ceil(alea(1, 4)) }, (_, i) => [-i * alea(9, 15), alea(-7, 7), alea(0, 6)]) };
+    const o = c.oiseaux; if (o) { o.x += 0.42 * k; o.t += dt; x.strokeStyle = "rgba(38,46,60,.72)"; x.lineWidth = 1.1; for (const [a, b, f] of o.L) { const p = o.x + a, q = o.y + b + Math.sin(o.t / 900 + f) * 2, u = Math.sin(o.t / 130 + f) * 1.9; x.beginPath(); x.moveTo(p - 3.6, q - u); x.quadraticCurveTo(p - 1.4, q - 0.9, p, q); x.quadraticCurveTo(p + 1.4, q - 0.9, p + 3.6, q - u); x.stroke(); } if (o.x > l + 60) { c.oiseaux = null; c.prochain = alea(14000, 32000); } }
+  }
+  if (c.neige) for (const p of c.P) { p.f += 0.018 * k; x.fillStyle = `rgba(255,255,255,${0.45 + p.k * 0.5})`; x.beginPath(); x.arc(p.x, p.y, 0.55 + p.k * 1.45, 0, 7); x.fill(); p.x += (Math.sin(p.f * 1.6) * 0.28 + vent * 2.6 * p.k) * k; p.y += (0.32 + p.k * 0.55) * k; if (p.y > h + 3) { p.y = -4; p.x = alea(-0.3 - vent * 0.5, 1.05) * l; } }
+  else if (c.pluie) {
+    const dx = 0.4 + vent * 4.6, dy = c.bruine ? 3.4 : 7.4, L = c.bruine ? 1.5 : 2.3;
+    for (const p of c.P) { const a = dx * p.k, b = dy * (0.5 + p.k * 0.5); x.lineWidth = 0.5 + p.k * (c.bruine ? 0.25 : 0.6); x.strokeStyle = `rgba(228,238,246,${0.2 + p.k * 0.42})`; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x + a * L, p.y + b * L); x.stroke(); p.x += a * k; p.y += b * k; if (p.y > h) { p.y = alea(-24, -4); p.x = alea(-0.15 - vent * 0.6, 1.05) * l; } }
+  }
+  for (const f of c.F) { f.a += 0.11 * f.v * k; f.x += (1.1 + vent * 3.4) * f.v * k; f.y += (Math.sin(f.a * 0.8) * 0.9 - 0.05) * k; x.save(); x.translate(f.x, f.y); x.rotate(f.a); x.scale(1, 0.35 + 0.5 * Math.abs(Math.sin(f.a * 1.3))); x.fillStyle = f.c; x.beginPath(); x.moveTo(-f.t, 0); x.quadraticCurveTo(0, -f.t, f.t, 0); x.quadraticCurveTo(0, f.t, -f.t, 0); x.fill(); x.restore(); if (f.x > l + 12) { f.x = alea(-1.3, -0.05) * l; f.y = alea(0.35, 0.95) * h; } }
+  for (const g of c.R) {                                       // gouttes qui glissent sur la vitre, par à-coups
+    if ((g.a -= dt) < 0) { g.v = g.v > 0.05 ? 0 : alea(0.25, 1.15); g.a = g.v ? alea(300, 1100) : alea(250, 2400); } if (g.v) { g.y += g.v * k; g.x += Math.sin(g.y / 7) * 0.1 * k; g.tr.push([g.x, g.y]); } if (g.tr.length > 70 || (!g.v && g.tr.length)) g.tr.shift();
+    if (g.tr.length > 1) { x.strokeStyle = "rgba(236,243,248,.3)"; x.lineWidth = g.r * 0.9; x.beginPath(); g.tr.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.stroke(); }
+    x.fillStyle = "rgba(60,74,88,.34)"; x.beginPath(); x.ellipse(g.x, g.y, g.r, g.r * 1.3, 0, 0, 7); x.fill(); x.fillStyle = "rgba(255,255,255,.62)"; x.beginPath(); x.ellipse(g.x, g.y + g.r * 0.5, g.r * 0.7, g.r * 0.55, 0, 0, 7); x.fill(); x.fillStyle = "#fff"; x.beginPath(); x.arc(g.x - g.r * 0.3, g.y - g.r * 0.5, g.r * 0.26, 0, 7); x.fill();
+    if (g.y > h + 5) { g.y = alea(-0.1, 0.3) * h; g.x = alea(0.03, 0.97) * l; g.tr = []; g.v = 0; }
+  }
+}
+function pvBoucle(t) {
+  const L = [...pvScenes.values()].filter((c) => c.vu && c.cv.clientWidth); if (!L.length || pvCalme.matches) { for (const c of L) { pvPreparer(c); c.orage = false; pvDessiner(c, 0); } pvTourne = 0; pvAvant = 0; return; }
+  pvTourne = requestAnimationFrame(pvBoucle); if (pvAvant && t - pvAvant < 30) return; const dt = pvAvant ? Math.min(60, t - pvAvant) : 33; pvAvant = t;      // 30 images par seconde suffisent et ménagent la batterie
+  for (const c of L) { if (c.l !== c.cv.clientWidth || c.h !== c.cv.clientHeight) pvPreparer(c); pvDessiner(c, dt); }
+}
 function pvFenetres(P) {
-  $("pv-jours").replaceChildren(); $("pv-jours2").replaceChildren(); $("pv-suite").hidden = P.j.length < 5;
+  $("pv-jours").replaceChildren(); $("pv-jours2").replaceChildren(); $("pv-suite").hidden = P.j.length < 5; pvScenes.clear(); pvOeil.disconnect();
   P.j.slice(0, 8).forEach((d, i) => {
     const Z = $(i < 4 ? "pv-jours" : "pv-jours2");
     const [mot, nuage, sol] = TEMPS(d.code), s = document.createElement("section"), v = document.createElement("div"), pl = document.createElement("div"); s.className = "pv-jour"; v.className = "vue";
-    v.innerHTML = '<div class="pv-ciel"><i class="pv-soleil"></i><canvas class="pv-nu"></canvas><i class="pv-jardin"></i><canvas class="pv-pl"></canvas><i class="pv-brume"></i><i class="pv-gouttes"></i></div><img src="' + adresse(`images/fen-${PV_OBJETS[i]}-${sol >= 0.5 ? "soleil" : PV_OBJETS[i] === "lavande" ? "gris2" : "gris"}.webp`) + '" alt="">'; pl.className = "plaque";
+    v.innerHTML = '<div class="pv-ciel"><i class="pv-soleil"></i><canvas class="pv-nu"></canvas><i class="pv-jardin"></i><i class="pv-haie"></i><i class="pv-brume"></i><canvas class="pv-pl"></canvas><i class="pv-gouttes"></i></div><img src="' + adresse(`images/fen-${PV_OBJETS[i]}-${sol >= 0.5 ? "soleil" : PV_OBJETS[i] === "lavande" ? "gris2" : "gris"}.webp`) + '" alt="">'; pl.className = "plaque";
     const g = nuage > 0.9 ? 1 : nuage; v.querySelector(".pv-ciel").style.background = `linear-gradient(${`rgb(${mel([38, 104, 190], [122, 136, 150], g)})`},${`rgb(${mel([164, 208, 242], [192, 200, 206], g)})`} 78%)`; v.querySelector(".pv-soleil").style.opacity = sol; const mois = new Date(d.t).getMonth(), neige = (d.code >= 71 && d.code < 78) || d.code === 85 || d.code === 86;
     const J = v.querySelector(".pv-jardin"); J.style.backgroundImage = `url(${adresse(`images/vue-${neige ? "neige" : mois < 3 || mois > 9 ? "hiver" : "ete"}.webp`)})`; J.style.filter = `brightness(${(d.code >= 95 ? 0.8 : 1.03) - (neige ? 0.06 : 0.22) * g}) saturate(${1.05 - 0.4 * g})`;
     v.querySelector(".pv-brume").style.opacity = d.code === 45 || d.code === 48 ? 1 : pvPluie(d.code) ? 0.28 : 0; v.querySelector(".pv-gouttes").style.opacity = pvPluie(d.code) && !neige ? Math.min(1, 0.55 + d.pluie / 20) : 0;
     const h = document.createElement("h3"), t = document.createElement("p"), a = document.createElement("b"), b = document.createElement("span"), m = document.createElement("p"), e = document.createElement("p"); h.textContent = i === 0 ? "Aujourd’hui" : i === 1 ? "Demain" : (stDate(d.t, { weekday: "long", day: "numeric" }).replace(/ 1$/, " 1er").replace(/^./, (x) => x.toUpperCase()));
-    t.className = "tt"; a.textContent = nb(d.max, 0) + "°"; b.textContent = nb(d.min, 0) + "°"; a.title = "Maximum"; b.title = "Minimum"; t.append(a, b); m.className = "mot"; m.textContent = mot; for (const x of [d.pluie >= 0.2 ? nb(d.pluie, d.pluie < 10 ? 1 : 0) + (neige ? " mm de neige fondue" : " mm de pluie") : "pas de pluie", `rafales ${nb(d.raf, 0)} km/h`]) { const y = document.createElement("span"); y.textContent = x; e.append(y, " "); } e.className = "det"; pl.append(h, t, m, e); s.append(v, pl); Z.append(s);
+    t.className = "tt"; a.textContent = nb(d.max, 0) + "°"; b.textContent = nb(d.min, 0) + "°"; a.title = "Maximum"; b.title = "Minimum"; t.append(a, b); m.className = "mot"; for (const [k, x] of [["", mot], ["tiret", " - "], ["", d.pluie >= 0.2 ? nb(d.pluie, d.pluie < 10 ? 1 : 0) + "\u00a0mm" : "Pas de pluie"]]) { const y = document.createElement("span"); y.className = k; y.textContent = x; m.append(y); } if (d.pluie < 0.2) m.classList.add("sec"); e.textContent = `Rafales ${nb(d.raf, 0)}\u00a0km/h`; e.className = "det"; pl.append(h, t, m, e); s.append(v, pl); Z.append(s);
     cleNuages = "";      // chaque fenêtre a son ciel, même si deux jours se ressemblent
     peindreNuages(v.querySelector(".pv-nu"), nuage, mel([255, 255, 255], [206, 212, 217], g), mel([176, 192, 208], pvPluie(d.code) ? [92, 102, 112] : [146, 156, 165], g));
-    if (pvPluie(d.code)) tomber(v.querySelector(".pv-pl"), { averse: Math.max(0.6, d.pluie / 3), text: d.code >= 71 && d.code < 80 ? 0 : 8, dir: 250, vent: d.raf / 3 }, 0.8);
+    // vent : les nuages filent et la haie se balance selon les rafales
+    const K = v.querySelector(".pv-haie"); K.style.backgroundImage = J.style.backgroundImage; K.style.filter = J.style.filter; const raf = d.raf || 0;
+    v.style.setProperty("--nu", Math.round(Math.max(26, 190 - raf * 1.9)) + "s"); v.style.setProperty("--ha", Math.min(2.6, raf / 34).toFixed(2) + "deg"); v.style.setProperty("--hs", Math.max(1.5, 4.6 - raf / 28).toFixed(2) + "s"); v.style.setProperty("--dec", -i * 7 + "s");
+    pvScene(v.querySelector(".pv-pl"), { mois, raf, pluie: pvPluie(d.code) && !neige ? Math.max(0.8, d.pluie) : 0, bruine: d.code >= 51 && d.code < 58, neige: neige ? Math.max(1, d.pluie) : 0, orage: d.code >= 95, beau: d.code <= 2 });
   });
 }
 function pvHeures(P) {
