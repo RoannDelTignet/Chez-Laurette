@@ -9,7 +9,6 @@ const PM = {
 };
 const AVANCE = { 1: ["La veille", "la veille"], 2: ["2 jours avant", "2 jours avant"], 3: ["3 jours avant", "3 jours avant"] };
 let pmC = "text", pmA = 1;
-THEMES.prevu = { nom: "Prévu et mesuré", court: "Prévu", c: "#5a4632" };
 DESSINS.prevu = '<path d="M3 17l5-7 5 4 8-9" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 21l5-5 5 3 8-7" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-dasharray="2.500 3"/>';
 for (const c in PM) COURBES["pm-" + c] = { ...COURBES[c], nom: "Prévu", court: "Prévu", c: "#5a3a1e", prevu: true };
 // Prévisions inventées, pour le mode exemple
@@ -63,7 +62,8 @@ function stPrevu(Z, D0, p, pas) {
   const B = bil(pmC, pmA), u = pmUn(p), F = E("p", "pm-phrase"); g.append(F); if (!B) { F.textContent = D0.f ? "Pas encore de mesures et de prévisions à comparer pour cette période." : "Pas de mesures pour cette période."; return; }
   const q = B.pire, quand = u === "heure" ? "vers " + heure(q[0]) : pmC === "pluie" ? stDate(q[0], u === "jour" ? { weekday: "long", day: "numeric", month: "long" } : { month: "long" }) : `${stDate(q[0], { weekday: "long", day: "numeric" })}${p.b - p.a <= 8 * JOUR ? " vers " + heure(q[0]) : ""}`;
   F.textContent = pmC === "pluie" ? `Pluie ou temps sec, c’était juste ${B.ok} ${u}${B.ok > 1 && u !== "mois" ? "s" : ""} sur ${B.n}.` + (Math.abs(q[1]) < 0.05 ? "" : ` Plus gros écart : ${pmU(pmC, Math.abs(q[1]))} ${q[1] > 0 ? "de trop" : "de moins que tombé"}, ${quand}.`) : `${PM[pmC].la} ${PM[pmC].pl ? "ont été prévues" : pmC === "vent" ? "a été prévu" : "a été prévue"} à ${pmU(pmC, B.e)} près. Plus gros écart : ${pmU(pmC, Math.abs(q[1]))} de ${q[1] > 0 ? "trop" : "moins"}, ${quand}.`;
-  const S2 = { ...S, ["pm-" + pmC]: D0.f[pmA][pmC] }; stPanneau(g, COURBES[pmC].u, [pmC, "pm-" + pmC], S2, p, pas, innerWidth < 600 ? 250 : 330);
+  // vent et rafales : un point par heure, donc une heure d’écart n’est pas une coupure
+  const S2 = { ...S, ["pm-" + pmC]: D0.f[pmA][pmC] }; stPanneau(g, COURBES[pmC].u, [pmC, "pm-" + pmC], S2, p, (pmC === "vent" || pmC === "rafale") && pas === "5min" ? "30min" : pas, innerWidth < 600 ? 250 : 330);
   g.querySelector(".panneau h3").textContent = `${PM[pmC].nom} (${PM[pmC].u})`; g.querySelectorAll(".cle")[0].lastChild.textContent = "Mesuré chez Laurette"; g.querySelectorAll(".cle")[1].lastChild.textContent = "Prévu par Météo-France " + AVANCE[pmA][1];
   // écart selon l'avance de la prévision
   const A = E("fieldset", "pm-avance"), R = [1, 2, 3].map((a) => (bil(pmC, a) || { e: null }).e), mx = Math.max(0.01, ...R); A.append(E("legend", "", "Écart selon l’avance de la prévision")); R.forEach((e, i) => { const l = choix("pm-a", i + 1, pmA === i + 1, () => { pmA = i + 1; }), b = E("i"); b.style.setProperty("--l", 100 * (e || 0) / mx + "%"); l.append(E("b", "", AVANCE[i + 1][0]), b, E("span", "val", pmU(pmC, e))); A.append(l); }); g.append(A);

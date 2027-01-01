@@ -25,6 +25,7 @@ const THEMES = {
   pres: { nom: "Pression", c: "#76528c", champs: ["prel"] },
   soleil: { nom: "Soleil", c: "#d29a12", champs: ["soleil", "uv"] },
   comparer: { nom: "Comparer", c: "#6d5a48" },
+  prevu: { nom: "Prévu et mesuré", court: "Prévu", c: "#5a4632" },
 };
 const JOUR = 864e5, HEURE = 36e5;
 let ST = { vue: "ensemble", champs: ["text", "pluie"], montre: {}, periode: "24h", recul: 0, du: "", au: "" }, stJeton = 0, stVu = "", stTraces = [];
