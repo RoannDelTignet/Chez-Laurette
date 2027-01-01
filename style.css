@@ -164,7 +164,7 @@ nav #menu{display:grid;grid-template-columns:auto auto;gap:.3rem;flex:none}#menu
 /* ---- Prévisions : la façade, une fenêtre par jour ---- */
 #previsions{background:linear-gradient(100deg,rgba(255,244,222,.34),transparent 40%,rgba(80,50,25,.13)),rgb(227,208,186) url(images/mur-interieur.webp) 0 0/560px auto!important;overflow-x:hidden!important;padding:calc(env(safe-area-inset-top) + 1rem + var(--pan)*.316) max(.8rem,3vw) calc(env(safe-area-inset-bottom) + 2rem)}
 .nuit #previsions{background:linear-gradient(#b5b5b5,#b5b5b5),#fff url(images/mur-interieur.webp) 0 0/560px auto!important;background-blend-mode:multiply!important}
-#pv-jours{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem clamp(.4rem,1.6vw,1.3rem);max-width:72rem;margin:auto}
+#pv-jours,#pv-jours2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem clamp(.4rem,1.6vw,1.3rem);max-width:72rem;margin:auto}
 .vue{position:relative}.vue img{position:relative;display:block;width:100%;height:auto}.nuit .vue img{filter:brightness(.71)}
 .pv-ciel{position:absolute;left:16.3%;right:16.3%;top:15.7%;bottom:13.8%;overflow:hidden;background:#8bb8e0}.pv-ciel>*{position:absolute}.pv-nu{left:-10%;top:-8%;width:170%;height:76%}.pv-pl,.pv-jardin,.pv-gouttes,.pv-brume{inset:0;width:100%;height:100%}
 .pv-soleil{width:90%;aspect-ratio:1;right:-16%;top:-34%;border-radius:50%;background:radial-gradient(circle,#fff 0 7%,#fff3c4 11%,rgba(255,232,160,.62) 19%,rgba(255,232,170,.22) 38%,transparent 66%)}
@@ -177,7 +177,7 @@ nav #menu{display:grid;grid-template-columns:auto auto;gap:.3rem;flex:none}#menu
 #pv-heures{border:1.5px solid var(--creux);border-radius:14px;overflow:hidden;box-shadow:inset 1.5px 1.5px 0 var(--clair),inset -1px -1.5px 2px rgba(110,66,24,.35),0 1.5px 0 rgba(255,246,226,.8);background:linear-gradient(rgba(255,248,234,.62),rgba(255,248,234,.5)),url(images/carnet-bois.webp) 0 0/760px auto}#pv-heures svg{display:block}
 #pv-heures text{font-size:14px;fill:#10233f;font-weight:600}#pv-heures .tp{font-size:16px;font-weight:750;paint-order:stroke;stroke:#f6e7cb;stroke-width:4px;stroke-linejoin:round}#pv-heures .mm{fill:#174f9c;font-weight:700;font-size:13px}#pv-heures .vt{fill:#005a4c;font-weight:700}#pv-heures .fort{font-weight:800}.pv-ic{filter:drop-shadow(0 1.3px 0 rgba(255,246,224,.95))}
 .pv footer{display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;align-items:center;margin-top:.45rem;font-size:.9rem;font-weight:600;color:var(--pale)}.pv footer a{color:#123f7c;font-weight:700;min-height:32px;display:inline-flex;align-items:center}#pv-lieu{margin-left:auto}.lg{display:inline-flex;align-items:center;gap:.4rem}.lg i{width:1.1rem;height:.35rem;border-radius:2px;background:var(--c)}
-@media(max-width:899px){#pv-jours{grid-template-columns:1fr 1fr;gap:1rem .8rem}.pv header{flex-wrap:wrap}#pv-phrase{order:3;flex-basis:100%}#pv-duree{margin-left:auto}}
+@media(max-width:899px){#pv-jours,#pv-jours2{grid-template-columns:1fr 1fr;gap:1rem .8rem}.pv header{flex-wrap:wrap}#pv-phrase{order:3;flex-basis:100%}#pv-duree{margin-left:auto}}
 @media(max-width:699px){.pv h2{font-size:1.35rem;padding-left:.9rem}.pv .rameau{width:13rem}#pv-phrase{font-size:1.05rem}.plaque{width:100%;padding:.35rem .3rem .5rem}.plaque p{font-size:.82rem}.plaque .tt{font-size:1.6rem}.plaque h3{font-size:.95rem}.plaque::before,.plaque::after{display:none}.vis{width:22px;height:22px;top:-10px}.vis.g{left:-10px}.vis.d{right:-10px}#pv-lieu{margin-left:0}#pv-duree .puce{padding:0 .7rem}}
 /* menu à cinq planchettes */
 @media(min-width:600px) and (max-width:899px){:root{--pan:clamp(170px,27vw,250px)}#menu a{padding:0 .62rem;font-size:.92rem}#menu button{padding:0 .5rem}nav #menu{gap:.28rem}}
@@ -205,3 +205,5 @@ body:not([data-page=statistiques]) #st-bulle{display:none}
 @media(max-width:899px){#f-stat .onglet .long:not(:last-child){display:none}#f-stat .onglet .court{display:inline}}
 @media(max-width:819px){#st-onglets{display:grid;grid-template-columns:repeat(3,1fr)}}
 .pm-note a{color:#123f7c;font-weight:650}
+#pv-suite{max-width:66rem;margin:1.8rem auto 0}#pv-suite[hidden]{display:none}.pv-titre{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 1.2rem;margin:0 0 .7rem;padding:.55rem 1rem;color:#10233f;border-radius:10px;border:1.5px solid rgba(74,42,14,.8);background:linear-gradient(rgba(255,247,230,.5),rgba(255,247,230,.36)),url(images/carnet-bois.webp) 0 0/620px auto;box-shadow:inset 1.5px 1.5px 0 rgba(255,246,226,.9),0 5px 9px rgba(60,35,10,.3)}.pv-titre h2{margin:0;font-family:Titre,cursive;font-size:1.5rem;color:#123f7c}.pv-titre p{margin:0;font-weight:600}.nuit .pv-titre{filter:brightness(.82)}
+@media(min-width:900px){#pv-jours2{gap:.4rem 2.4rem}}

@@ -25,10 +25,14 @@ function pvTraduire(d) {
   if (!h.length || !j.length) throw new Error("Les prévisions reçues sont vides. Réessayez plus tard."); return { maj: Date.now(), h, j };
 }
 function pvLire(force) {
-  const cle = `${LIEU.lat},${LIEU.lon}`; if (!PREV) try { const g = JSON.parse(localStorage.getItem("chez-laurette-previsions")); if (g && g.cle === cle && Date.now() - g.maj < 12 * 36e5) PREV = g; } catch (e) { /* rien en réserve */ }
+  const cle = `${LIEU.lat},${LIEU.lon}`; if (!PREV) try { const g = JSON.parse(localStorage.getItem("chez-laurette-previsions8")); if (g && g.cle === cle && Date.now() - g.maj < 12 * 36e5) PREV = g; } catch (e) { /* rien en réserve */ }
   if (PREV && PREV.cle !== cle) PREV = null; if (!force && PREV && Date.now() - PREV.maj < 18e5) return Promise.resolve(); if (pvEnCours) return pvEnCours;
-  const u = `https://api.open-meteo.com/v1/forecast?latitude=${LIEU.lat}&longitude=${LIEU.lon}&hourly=temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max&models=meteofrance_seamless&timezone=auto&timeformat=unixtime&forecast_days=5`;
-  return (pvEnCours = pvJson(u).then((d) => { const P = pvTraduire(d); if (cle !== `${LIEU.lat},${LIEU.lon}`) return; PREV = { ...P, cle }; pvErreur = ""; try { localStorage.setItem("chez-laurette-previsions", JSON.stringify(PREV)); } catch (e) { /* tant pis */ } }).catch((e) => { pvErreur = e.message; }).finally(() => { pvEnCours = null; }));
+  const U = (modele, n) => `https://api.open-meteo.com/v1/forecast?latitude=${LIEU.lat}&longitude=${LIEU.lon}&hourly=temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max&models=${modele}&timezone=auto&timeformat=unixtime&forecast_days=${n}`;
+  // Météo-France va jusqu'à 4 jours ; la suite vient du modèle européen (ECMWF). S'il manque, on garde les 4 jours.
+  return (pvEnCours = Promise.all([pvJson(U("meteofrance_seamless", 5)), pvJson(U("ecmwf_ifs", 9)).then(pvTraduire).catch(() => null)]).then(([d, E]) => {
+    const P = pvTraduire(d); if (cle !== `${LIEU.lat},${LIEU.lon}`) return; if (E) { const fin = P.j[P.j.length - 1].t; P.j = [...P.j, ...E.j.filter((x) => x.t > fin + 36e5).map((x) => ({ ...x, suite: true }))].slice(0, 8); }
+    PREV = { ...P, cle }; pvErreur = ""; try { localStorage.setItem("chez-laurette-previsions8", JSON.stringify(PREV)); } catch (e) { /* tant pis */ }
+  }).catch((e) => { pvErreur = e.message; }).finally(() => { pvEnCours = null; }));
 }
 const pvSuite = (P) => P.h.filter((x) => x.t > Date.now() - 36e5);
 // Phrase en clair : la prochaine pluie, ou la fin de celle qui tombe, puis le gel et le vent
@@ -48,16 +52,19 @@ function pvIcone(S, x, y, r, code, nuit) {
   if (pvPluie(code)) for (const d of code < 60 ? [-3, 7] : [-7, 1.5, 10]) forme(g, "path", (code >= 71 && code < 80) || code === 85 ? { d: `M${d} 13v5M${d - 2.2} 14.2l4.4 2.6M${d + 2.2} 14.2l-4.4 2.6`, stroke: "#4a78b5", "stroke-width": 1.3 } : { d: `M${d} 12.5l-2 6`, stroke: "#1f5fb4", "stroke-width": 2.4, "stroke-linecap": "round" });
   if (code >= 95) forme(g, "path", { d: "M4 9l-5 7h4l-2 6 7-8h-4l2-5z", fill: "#f2b01e", stroke: "#a86a05", "stroke-width": 0.9 });
 }
+const PV_OBJETS = ["lavande", "hortensia", "livres", "chat", "geranium", "livres", "lavande", "hortensia"];
 function pvFenetres(P) {
-  const Z = $("pv-jours"); Z.replaceChildren();
-  P.j.slice(0, 4).forEach((d, i) => {
+  $("pv-jours").replaceChildren(); $("pv-jours2").replaceChildren(); $("pv-suite").hidden = P.j.length < 5;
+  P.j.slice(0, 8).forEach((d, i) => {
+    const Z = $(i < 4 ? "pv-jours" : "pv-jours2");
     const [mot, nuage, sol] = TEMPS(d.code), s = document.createElement("section"), v = document.createElement("div"), pl = document.createElement("div"); s.className = "pv-jour"; v.className = "vue";
-    v.innerHTML = '<div class="pv-ciel"><i class="pv-soleil"></i><canvas class="pv-nu"></canvas><i class="pv-jardin"></i><canvas class="pv-pl"></canvas><i class="pv-brume"></i><i class="pv-gouttes"></i></div><img src="' + adresse(`images/fen-${["lavande", "hortensia", "livres", "chat"][i]}-${sol >= 0.5 ? "soleil" : "gris"}.webp`) + '" alt="">'; pl.className = "plaque";
+    v.innerHTML = '<div class="pv-ciel"><i class="pv-soleil"></i><canvas class="pv-nu"></canvas><i class="pv-jardin"></i><canvas class="pv-pl"></canvas><i class="pv-brume"></i><i class="pv-gouttes"></i></div><img src="' + adresse(`images/fen-${PV_OBJETS[i]}-${sol >= 0.5 ? "soleil" : PV_OBJETS[i] === "lavande" ? "gris2" : "gris"}.webp`) + '" alt="">'; pl.className = "plaque";
     const g = nuage > 0.9 ? 1 : nuage; v.querySelector(".pv-ciel").style.background = `linear-gradient(${`rgb(${mel([38, 104, 190], [122, 136, 150], g)})`},${`rgb(${mel([164, 208, 242], [192, 200, 206], g)})`} 78%)`; v.querySelector(".pv-soleil").style.opacity = sol; const mois = new Date(d.t).getMonth(), neige = (d.code >= 71 && d.code < 78) || d.code === 85 || d.code === 86;
     const J = v.querySelector(".pv-jardin"); J.style.backgroundImage = `url(${adresse(`images/vue-${neige ? "neige" : mois < 3 || mois > 9 ? "hiver" : "ete"}.webp`)})`; J.style.filter = `brightness(${(d.code >= 95 ? 0.8 : 1.03) - (neige ? 0.06 : 0.22) * g}) saturate(${1.05 - 0.4 * g})`;
     v.querySelector(".pv-brume").style.opacity = d.code === 45 || d.code === 48 ? 1 : pvPluie(d.code) ? 0.28 : 0; v.querySelector(".pv-gouttes").style.opacity = pvPluie(d.code) && !neige ? Math.min(1, 0.55 + d.pluie / 20) : 0;
     const h = document.createElement("h3"), t = document.createElement("p"), a = document.createElement("b"), b = document.createElement("span"), m = document.createElement("p"), e = document.createElement("p"); h.textContent = i === 0 ? "Aujourd’hui" : i === 1 ? "Demain" : (stDate(d.t, { weekday: "long", day: "numeric" }).replace(/ 1$/, " 1er").replace(/^./, (x) => x.toUpperCase()));
     t.className = "tt"; a.textContent = nb(d.max, 0) + "°"; b.textContent = nb(d.min, 0) + "°"; a.title = "Maximum"; b.title = "Minimum"; t.append(a, b); m.className = "mot"; m.textContent = mot; for (const x of [d.pluie >= 0.2 ? nb(d.pluie, d.pluie < 10 ? 1 : 0) + (neige ? " mm de neige fondue" : " mm de pluie") : "pas de pluie", `rafales ${nb(d.raf, 0)} km/h`]) { const y = document.createElement("span"); y.textContent = x; e.append(y, " "); } e.className = "det"; pl.append(h, t, m, e); s.append(v, pl); Z.append(s);
+    cleNuages = "";      // chaque fenêtre a son ciel, même si deux jours se ressemblent
     peindreNuages(v.querySelector(".pv-nu"), nuage, mel([255, 255, 255], [206, 212, 217], g), mel([176, 192, 208], pvPluie(d.code) ? [92, 102, 112] : [146, 156, 165], g));
     if (pvPluie(d.code)) tomber(v.querySelector(".pv-pl"), { averse: Math.max(0.6, d.pluie / 3), text: d.code >= 71 && d.code < 80 ? 0 : 8, dir: 250, vent: d.raf / 3 }, 0.8);
   });
@@ -81,7 +88,7 @@ function afficherPrevisions(force) {
   for (const i of document.querySelectorAll("[name=pvduree]")) { i.checked = +i.value === pvDuree; i.onchange = () => { pvDuree = +i.value; if (PREV) pvHeures(PREV); }; }
   const montrer = () => {
     const E = $("pv-phrase"), J = $("pv-jours"); $("previsions").classList.toggle("sans", !PREV); $("pv-reessayer").hidden = !pvErreur;
-    if (!PREV) { E.textContent = pvErreur || "Lecture des prévisions…"; J.replaceChildren(); $("pv-heures").replaceChildren(); $("pv-lieu").textContent = LIEU.nom; pvVu = ""; return; }
+    if (!PREV) { E.textContent = pvErreur || "Lecture des prévisions…"; J.replaceChildren(); $("pv-jours2").replaceChildren(); $("pv-suite").hidden = true; $("pv-heures").replaceChildren(); $("pv-lieu").textContent = LIEU.nom; pvVu = ""; return; }
     $("pv-lieu").textContent = `${LIEU.nom}, prévisions lues à ${heure(PREV.maj)}${pvErreur ? " (pas de mise à jour depuis)" : ""}`;
     const vu = [PREV.maj, Math.floor(Date.now() / 36e5), $("pv-heures").clientWidth, PREV.cle].join(); if (vu === pvVu) return; pvVu = vu;
     E.textContent = pvPhrase(PREV).replace(/(\d) (h|km|mm)/g, "$1\u00a0$2"); pvFenetres({ j: PREV.j.filter((d) => d.t + 12 * 36e5 > Date.now()) }); pvHeures(PREV);
