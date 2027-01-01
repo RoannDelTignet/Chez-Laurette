@@ -123,11 +123,11 @@ form button{cursor:pointer;min-height:44px;padding:.4rem 1.1rem;border:2px solid
 
 /* menu : planchettes de bois peint */
 nav #menu{display:flex;gap:.4rem}
-#menu a,#menu button{padding:0 1.05rem;background:url(images/bois-bleu.webp) center/100% 100% no-repeat;color:#fbf0d8;font-size:1.02rem;text-shadow:0 -1.2px .5px rgba(4,14,40,.85),0 1px 0 rgba(150,190,240,.35);filter:drop-shadow(0 4px 4px rgba(10,8,4,.42))}#menu button{padding:0 .75rem}
-#menu [aria-current]{color:#123a7c;background-image:url(images/bois-creme.webp);text-shadow:0 1.2px 0 rgba(255,255,255,.75),0 -.6px 0 rgba(5,20,60,.4)}
+#menu a,#menu button{padding:0 1.05rem;background:url(images/bois-creme.webp) center/100% 100% no-repeat;color:#123a7c;font-size:1.02rem;text-shadow:0 1.2px 0 rgba(255,255,255,.75),0 -.6px 0 rgba(5,20,60,.4);filter:drop-shadow(0 4px 4px rgba(10,8,4,.42))}#menu button{padding:0 .75rem}
+#menu [aria-current]{color:#fbf0d8;background-image:url(images/bois-bleu.webp);text-shadow:0 -1.2px .5px rgba(4,14,40,.85),0 1px 0 rgba(150,190,240,.35)}
 #menu a:focus-visible,#menu button:focus-visible{outline:3px solid #d99a00;outline-offset:2px;border-radius:9px}
 .nuit #menu{filter:brightness(.8)}
-@media(hover:hover){#menu a:not([aria-current]):hover,#menu button:hover{filter:brightness(1.18) drop-shadow(0 4px 4px rgba(10,8,4,.42))}}
+@media(hover:hover){#menu a:not([aria-current]):hover,#menu button:hover{filter:brightness(1.07) drop-shadow(0 4px 4px rgba(10,8,4,.42))}}
 @media(min-width:600px) and (max-width:799px){#menu a{padding:0 .8rem;font-size:.97rem}}
 /* téléphone : panneau à gauche, planchettes sur deux rangées à droite */
 @media(max-width:599px){:root{--pan:min(calc(100vw - 236px),190px)}nav{flex-wrap:nowrap!important;justify-content:space-between!important;align-items:flex-start!important;padding-left:.6rem!important;padding-right:.6rem!important}nav h1{order:0!important;width:auto!important}#panneau{margin-top:.55rem!important}
