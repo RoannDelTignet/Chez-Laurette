@@ -146,6 +146,8 @@ document.querySelectorAll(".s-essai").forEach((s) => { Object.keys(EXEMPLES).for
 const F = $("f-regl");
 $("b-reglages").onclick = () => { $("err").textContent = ""; if (cles) for (const k of ["app", "api", "mac"]) F.elements[k].value = cles[k]; pvReglages(); $("reglages").showModal(); };
 $("pv-reessayer").onclick = () => afficherPrevisions(true);
+$("pvd-avant").onclick = () => pvDetail(pvI - 1); $("pvd-apres").onclick = () => pvDetail(pvI + 1); $("pvd-fermer").onclick = () => $("pv-detail").close(); $("pv-detail").onclick = (e) => { if (e.target === $("pv-detail")) $("pv-detail").close(); };
+$("pv-detail").addEventListener("keydown", (e) => { if (e.key === "ArrowLeft" && pvI > 0) pvDetail(pvI - 1); if (e.key === "ArrowRight") pvDetail(pvI + 1); }); addEventListener("hashchange", () => { if ($("pv-detail").open) $("pv-detail").close(); });
 $("b-fermer").onclick = () => $("reglages").close();
 $("b-oublier").onclick = () => { oublierCles(); cles = null; F.reset(); clearTimeout(minuteur); $("reglages").close(); demarrer(); };
 F.onsubmit = async (ev) => {
@@ -167,7 +169,7 @@ peindreEtoiles($("etoiles")); demarrer(); document.fonts && document.fonts.ready
 // L'iPad garde l'ancienne page en mémoire : à l'ouverture et à chaque retour, on compare avec la page publiée et on recharge si elle a changé.
 let majVue = 0;
 async function majVerifier() {
-  const ici = document.querySelector('script[src*="app.js?v="]'); if (!ici || !/^http/.test(location.protocol) || document.hidden || $("reglages").open || Date.now() - majVue < 6e4) return; majVue = Date.now();
+  const ici = document.querySelector('script[src*="app.js?v="]'); if (!ici || !/^http/.test(location.protocol) || document.hidden || $("reglages").open || $("pv-detail").open || Date.now() - majVue < 6e4) return; majVue = Date.now();
   try {
     const r = await fetch(location.pathname + location.search, { cache: "reload" }); if (!r.ok) return;      // « reload » remplace aussi la copie gardée par le navigateur
     const V = (t) => +(/app\.js\?v=(\d+)/.exec(t) || [])[1], n = V(await r.text()); if (!(n > V(ici.src)) || $("reglages").open) return;

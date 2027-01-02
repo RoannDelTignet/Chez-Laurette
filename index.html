@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" href="icone.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
 <nav>
@@ -83,6 +83,13 @@
     <img class="fleurs g" src="images/fleurs-g.webp" alt=""><img class="fleurs d" src="images/fleurs-d.webp" alt="">
   </div>
 </main>
+<dialog id="pv-detail" aria-labelledby="pvd-titre">
+  <div class="feuille">
+    <header><button type="button" id="pvd-avant" aria-label="Jour précédent"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><div><h2 id="pvd-titre"></h2><p id="pvd-phrase"></p></div><button type="button" id="pvd-apres" aria-label="Jour suivant"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button><button type="button" id="pvd-fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+    <div id="pvd-heures"></div>
+    <p id="pvd-note"></p>
+  </div>
+</dialog>
 <div id="eclairage" aria-hidden="true"></div>
 <div id="st-bulle" hidden></div>
 
@@ -105,13 +112,13 @@
     <div class="actions"><button>Chercher</button></div>
   </form>
 </dialog>
-<script src="config.js?v=29"></script>
-<script src="donnees.js?v=29"></script>
-<script src="ciel.js?v=29"></script>
-<script src="instruments.js?v=29"></script>
-<script src="statistiques.js?v=29"></script>
-<script src="prevu.js?v=29"></script>
-<script src="previsions.js?v=29"></script>
-<script src="app.js?v=29"></script>
+<script src="config.js?v=30"></script>
+<script src="donnees.js?v=30"></script>
+<script src="ciel.js?v=30"></script>
+<script src="instruments.js?v=30"></script>
+<script src="statistiques.js?v=30"></script>
+<script src="prevu.js?v=30"></script>
+<script src="previsions.js?v=30"></script>
+<script src="app.js?v=30"></script>
 </body>
 </html>

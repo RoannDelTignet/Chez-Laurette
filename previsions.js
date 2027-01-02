@@ -13,7 +13,9 @@ async function pvJson(url, attente = 15000) {
   if (!r.ok) throw new Error(r.status === 429 ? "Trop de demandes au service de prévisions. Réessayez plus tard." : "Le service de prévisions ne répond pas correctement. Réessayez plus tard."); return r.json();
 }
 function pvTraduire(d) {
-  const H = d.hourly, D = d.daily, h = H.time.map((t, i) => ({ t: t * 1000, temp: H.temperature_2m[i], pluie: H.precipitation[i], vent: H.wind_speed_10m[i], raf: H.wind_gusts_10m[i], dir: H.wind_direction_10m[i], code: H.weather_code[i] })).filter((x) => x.temp !== null && x.pluie !== null && x.vent !== null && x.code !== null);
+  const H = d.hourly, D = d.daily, h = H.time.map((t, i) => ({ t: t * 1000, temp: H.temperature_2m[i], pluie: H.precipitation[i], vent: H.wind_speed_10m[i], raf: H.wind_gusts_10m[i], dir: H.wind_direction_10m[i], code: H.weather_code[i] })).filter((x) => x.temp !== null && x.pluie !== null && x.vent !== null && x.code !== null)
+    // pluie et rafales sont données pour l'heure écoulée : on les range dans l'heure où elles tombent
+    .map((x, i, T) => { const n = T[i + 1]; return n ? { ...x, pluie: n.pluie, raf: n.raf, code: n.code >= 51 ? n.code : x.code >= 51 ? (n.code < 51 && n.pluie < 0.1 ? Math.min(3, n.code) : x.code) : x.code } : null; }).filter(Boolean);
   const j = D.time.map((t, i) => {
     const a = t * 1000, q = h.filter((x) => x.t >= a && x.t < minuit(a, 1)); if (q.length < 12 || D.temperature_2m_max[i] === null) return null;
     // temps dominant de la journée (7 h à 21 h) : le code du jour ne garde que le pire moment
@@ -25,13 +27,13 @@ function pvTraduire(d) {
   if (!h.length || !j.length) throw new Error("Les prévisions reçues sont vides. Réessayez plus tard."); return { maj: Date.now(), h, j };
 }
 function pvLire(force) {
-  const cle = `${LIEU.lat},${LIEU.lon}`; if (!PREV) try { const g = JSON.parse(localStorage.getItem("chez-laurette-previsions8")); if (g && g.cle === cle && Date.now() - g.maj < 12 * 36e5) PREV = g; } catch (e) { /* rien en réserve */ }
+  const cle = `${LIEU.lat},${LIEU.lon}`; if (!PREV) try { const g = JSON.parse(localStorage.getItem("chez-laurette-previsions9")); if (g && g.cle === cle && Date.now() - g.maj < 12 * 36e5) PREV = g; } catch (e) { /* rien en réserve */ }
   if (PREV && PREV.cle !== cle) PREV = null; if (!force && PREV && Date.now() - PREV.maj < 18e5) return Promise.resolve(); if (pvEnCours) return pvEnCours;
   const U = (modele, n) => `https://api.open-meteo.com/v1/forecast?latitude=${LIEU.lat}&longitude=${LIEU.lon}&hourly=temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max&models=${modele}&timezone=auto&timeformat=unixtime&forecast_days=${n}`;
   // Météo-France va jusqu'à 4 jours ; la suite vient du modèle européen (ECMWF). S'il manque, on garde les 4 jours.
   return (pvEnCours = Promise.all([pvJson(U("meteofrance_seamless", 5)), pvJson(U("ecmwf_ifs", 9)).then(pvTraduire).catch(() => null)]).then(([d, E]) => {
-    const P = pvTraduire(d); if (cle !== `${LIEU.lat},${LIEU.lon}`) return; if (E) { const fin = P.j[P.j.length - 1].t; P.j = [...P.j, ...E.j.filter((x) => x.t > fin + 36e5).map((x) => ({ ...x, suite: true }))].slice(0, 8); }
-    PREV = { ...P, cle }; pvErreur = ""; try { localStorage.setItem("chez-laurette-previsions8", JSON.stringify(PREV)); } catch (e) { /* tant pis */ }
+    const P = pvTraduire(d); if (cle !== `${LIEU.lat},${LIEU.lon}`) return; if (E) { const fin = P.j[P.j.length - 1].t; P.h = [...P.h.filter((x) => x.t < minuit(fin, 1)), ...E.h.filter((x) => x.t >= minuit(fin, 1))]; P.j = [...P.j, ...E.j.filter((x) => x.t > fin + 36e5).map((x) => ({ ...x, suite: true }))].slice(0, 8); }
+    PREV = { ...P, cle }; pvErreur = ""; try { localStorage.setItem("chez-laurette-previsions9", JSON.stringify(PREV)); } catch (e) { /* tant pis */ }
   }).catch((e) => { pvErreur = e.message; }).finally(() => { pvEnCours = null; }));
 }
 const pvSuite = (P) => P.h.filter((x) => x.t > Date.now() - 36e5);
@@ -106,7 +108,7 @@ function pvFenetres(P) {
     const J = v.querySelector(".pv-jardin"); J.style.backgroundImage = `url(${adresse(`images/vue-${neige ? "neige" : mois < 3 || mois > 9 ? "hiver" : "ete"}.webp`)})`; J.style.filter = `brightness(${(d.code >= 95 ? 0.8 : 1.03) - (neige ? 0.06 : 0.22) * g}) saturate(${1.05 - 0.4 * g})`;
     v.querySelector(".pv-brume").style.opacity = d.code === 45 || d.code === 48 ? 1 : pvPluie(d.code) ? 0.28 : 0; v.querySelector(".pv-gouttes").style.opacity = pvPluie(d.code) && !neige ? Math.min(1, 0.55 + d.pluie / 20) : 0;
     const h = document.createElement("h3"), t = document.createElement("p"), a = document.createElement("b"), b = document.createElement("span"), m = document.createElement("p"), e = document.createElement("p"); h.textContent = i === 0 ? "Aujourd’hui" : i === 1 ? "Demain" : (stDate(d.t, { weekday: "long", day: "numeric" }).replace(/ 1$/, " 1er").replace(/^./, (x) => x.toUpperCase()));
-    t.className = "tt"; a.textContent = nb(d.max, 0) + "°"; b.textContent = nb(d.min, 0) + "°"; a.title = "Maximum"; b.title = "Minimum"; t.append(a, b); m.className = "mot"; for (const [k, x] of [["", mot], ["tiret", " - "], ["", d.pluie >= 0.2 ? nb(d.pluie, d.pluie < 10 ? 1 : 0) + "\u00a0mm" : "Pas de pluie"]]) { const y = document.createElement("span"); y.className = k; y.textContent = x; m.append(y); } if (d.pluie < 0.2) m.classList.add("sec"); e.textContent = `Rafales ${nb(d.raf, 0)}\u00a0km/h`; e.className = "det"; pl.append(h, t, m, e); s.append(v, pl); Z.append(s);
+    t.className = "tt"; a.textContent = nb(d.max, 0) + "°"; b.textContent = nb(d.min, 0) + "°"; a.title = "Maximum"; b.title = "Minimum"; t.append(a, b); m.className = "mot"; for (const [k, x] of [["", mot], ["tiret", " - "], ["", d.pluie >= 0.2 ? nb(d.pluie, d.pluie < 10 ? 1 : 0) + "\u00a0mm" : "Pas de pluie"]]) { const y = document.createElement("span"); y.className = k; y.textContent = x; m.append(y); } if (d.pluie < 0.2) m.classList.add("sec"); e.textContent = `Rafales ${nb(d.raf, 0)}\u00a0km/h`; e.className = "det"; const o = document.createElement("button"); o.type = "button"; o.className = "pv-ouvrir"; o.setAttribute("aria-label", `Détail de la journée : ${h.textContent}`); o.onclick = () => pvDetail(i); const w = document.createElement("p"); w.className = "pv-voir"; w.textContent = "Détails"; pl.append(h, t, m, e, w); s.append(v, pl, o); Z.append(s);
     cleNuages = "";      // chaque fenêtre a son ciel, même si deux jours se ressemblent
     peindreNuages(v.querySelector(".pv-nu"), nuage, mel([255, 255, 255], [206, 212, 217], g), mel([176, 192, 208], pvPluie(d.code) ? [92, 102, 112] : [146, 156, 165], g));
     // vent : les nuages filent et la haie se balance selon les rafales
@@ -140,6 +142,42 @@ function afficherPrevisions(force) {
     E.textContent = pvPhrase(PREV).replace(/(\d) (h|km|mm)/g, "$1\u00a0$2"); pvFenetres({ j: PREV.j.filter((d) => d.t + 12 * 36e5 > Date.now()) }); pvHeures(PREV);
   };
   if (force === "taille") { montrer(); return; } const p = pvLire(force === true); montrer(); p.then(() => { if (document.body.dataset.page === "previsions") montrer(); });
+}
+// --- Le détail d'une journée --------------------------------------------------------------------
+// Heure par heure avec Météo-France ; ensuite par 3 puis 6 heures, au rythme réel du modèle européen.
+let pvI = 0; const pvJoursVus = () => PREV.j.filter((d) => d.t + 12 * 36e5 > Date.now()).slice(0, 8);
+function pvTranches(d) {
+  const a = minuit(d.t), rang = Math.round((a - minuit(Date.now())) / 864e5), pas = !d.suite ? 1 : rang <= 5 ? 3 : 6, R = [], q = PREV.h.filter((x) => x.t >= a && x.t < minuit(a, 1));
+  for (let k = 0; k < 24; k += pas) {
+    const z = q.filter((x) => { const h = new Date(x.t).getHours(); return h >= k && h < k + pas; }); if (!z.length) continue; const som = (c) => z.reduce((m, x) => m + x[c], 0), pl = som("pluie"), ciel = z.map((x) => (x.code > 48 ? 3 : x.code)).sort((x, y) => x - y)[z.length >> 1], eau = z.filter((x) => x.code >= 51).sort((x, y) => y.pluie - x.pluie)[0], fort = z.reduce((m, x) => ((x.raf || 0) > (m.raf || 0) ? x : m));
+    R.push({ h: k, t: z[0].t, fin: z[z.length - 1].t + 36e5, temp: som("temp") / z.length, pluie: pl, vent: som("vent") / z.length, raf: fort.raf || 0, dir: z[z.length >> 1].dir, code: pas === 1 ? z[0].code : pl >= 0.2 && eau ? eau.code : ciel, nuit: pvNuit(z[z.length >> 1].t) });
+  }
+  return { pas, R };
+}
+function pvResume(d, T) {
+  const { pas, R } = T, H = (h) => (h === 24 || h === 0 ? "minuit" : h + "\u00a0h"), L = []; let i = 0;
+  while (i < R.length) { if (R[i].pluie < 0.2 * Math.sqrt(pas)) { i++; continue; } let f = i, s = 0; while (f < R.length && R[f].pluie >= 0.1) s += R[f++].pluie; L.push([R[i].h, R[f - 1].h + pas, s]); i = f; }
+  const g = R.reduce((m, x) => (x.raf > m.raf ? x : m)), n = d.code >= 71 && d.code < 78 ? "Neige" : "Pluie"; L.sort((a, b) => b[2] - a[2]); const P = L.slice(0, 2).sort((a, b) => a[0] - b[0]).map(([a, b]) => (a === 0 && b === 24 ? "toute la journée" : `de ${H(a)} à ${H(b)}`));
+  return `${P.length ? `${n} ${P.join(", puis ")}.` : "Pas de pluie."} Rafales jusqu’à ${nb(g.raf, 0)}\u00a0km/h ${pas === 1 ? `vers ${H(g.h)}` : `entre ${H(g.h)} et ${H(g.h + pas)}`}.`;
+}
+function pvDetail(i) {
+  const J = pvJoursVus(); if (!J.length) return; pvI = Math.max(0, Math.min(J.length - 1, i)); const d = J[pvI], T = pvTranches(d), D = $("pv-detail"), E = (n, k, t) => { const e = document.createElement(n); if (k) e.className = k; if (t !== undefined) e.textContent = t; return e; };
+  $("pvd-titre").textContent = (pvI === 0 ? "Aujourd’hui, " : pvI === 1 ? "Demain, " : "") + (pvI > 1 ? stDate(d.t, { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (x) => x.toUpperCase()) : stDate(d.t, { weekday: "long", day: "numeric", month: "long" })).replace(/ 1 (?=[a-zéû])/, " 1er ");
+  $("pvd-phrase").textContent = pvResume(d, T); $("pvd-avant").disabled = pvI === 0; $("pvd-apres").disabled = pvI === J.length - 1;
+  const Z = $("pvd-heures"), v = T.R.map((x) => x.temp), lo = Math.min(...v), hi = Math.max(...v), Y = (t) => 78 - ((t - lo) / Math.max(4, hi - lo)) * 46, mx = Math.max(2 * Math.sqrt(T.pas), ...T.R.map((x) => x.pluie)); Z.replaceChildren(); Z.className = "p" + T.pas; Z.style.setProperty("--n", T.R.length);
+  const C = E("div", "pvd-noms"); for (const [k, t] of [["hr", "Heure"], ["ic", "Ciel"], ["te", "Température"], ["pl", "Pluie"], ["ve", "Vent moyen"], ["ra", "Rafales"]]) { const e = E("span", k, t); if (k === "pl") e.append(E("small", "", "mm")); if (k === "ve" || k === "ra") e.append(E("small", "", "km/h")); C.append(e); } Z.append(C);
+  const O = E("ol"), S = forme(O, "svg", { class: "courbe", viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" }), n = T.R.length, c = T.R.map((x, k) => `${k ? "L" : "M"}${((k + 0.5) / n * 100).toFixed(2)} ${Y(x.temp).toFixed(1)}`).join("");
+  forme(S, "path", { d: `${c}L${(100 - 50 / n).toFixed(2)} 100L${(50 / n).toFixed(2)} 100Z`, fill: "#c2331f", "fill-opacity": 0.13 }); forme(S, "path", { d: c, fill: "none", stroke: "#c2331f", "stroke-width": 2.6, "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" });
+  const noms = { 0: "Nuit", 6: "Matin", 12: "Après-midi", 18: "Soirée" }, max = T.R.reduce((m, x) => (x.raf > m.raf ? x : m));
+  for (const x of T.R) {
+    const l = E("li", (x.nuit ? "nuitee " : "") + (x.fin <= Date.now() ? "passe" : "") + (x.t <= Date.now() && x.fin > Date.now() ? " ici" : "")), h = E("span", "hr"), ic = E("span", "ic"), te = E("span", "te"), pl = E("span", "pl"), ve = E("span", "ve"), ra = E("span", "ra" + (x === max && x.raf >= 40 ? " fort" : ""));
+    if (T.pas === 1) h.textContent = x.h + "\u00a0h"; else { if (T.pas === 6) h.append(E("b", "", noms[x.h])); h.append(E("small", "", `${x.h} à ${x.h + T.pas}\u00a0h`)); }
+    const g = forme(ic, "svg", { viewBox: "-16 -16 32 32", role: "img", "aria-label": TEMPS(x.code)[0] }); pvIcone(g, 0, 0, 13, x.code, x.nuit); ic.append(E("em", "", TEMPS(x.code)[0])); te.style.setProperty("--y", Y(x.temp) + "%"); te.append(E("b", "", nb(x.temp, 0) + "°"));
+    if (x.pluie >= 0.1) { const b = E("i"); b.style.setProperty("--h", Math.max(6, x.pluie / mx * 100).toFixed(1)); pl.append(b, E("b", "", nb(x.pluie, x.pluie < 10 ? 1 : 0))); pl.append(E("small", "", "mm")); } else pl.append(E("s", "", "–"));
+    const f = forme(ve, "svg", { viewBox: "-8 -8 16 16", role: "img", "aria-label": "vent " + VENTS[Math.round(x.dir / 22.5) % 16] }); forme(f, "path", { d: "M0-7L5 6 0 3-5 6Z", fill: "#00705f", transform: `rotate(${x.dir + 180})` }); ve.append(E("b", "", nb(x.vent, 0)), E("small", "", "km/h")); ra.append(E("small", "", "raf."), E("b", "", nb(x.raf, 0))); l.append(h, ic, te, pl, ve, ra); O.append(l);
+  }
+  Z.append(O); $("pvd-note").textContent = T.pas === 1 ? "Météo-France, heure par heure. Pluie en mm, vent et rafales en km/h." : `Modèle européen ECMWF, par tranches de ${T.pas} heures : aussi loin, l’heure exacte n’est pas fiable. Pluie en mm, vent et rafales en km/h.`;
+  if (!D.open) D.showModal(); D.scrollTop = 0;
 }
 // --- Choix de la commune, dans les Réglages -----------------------------------------------------
 function pvReglages() {
